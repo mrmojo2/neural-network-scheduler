@@ -1,0 +1,4 @@
+*.csv
+procwatch.skel.h
+/bin
+/trace*/

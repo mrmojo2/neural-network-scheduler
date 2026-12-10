@@ -1,0 +1,6 @@
+__pycache__/
+ml/.venv/
+# raw traces: large, kept on disk only
+procwatch/traces/
+runs/*/capture/*.csv
+runs/*/**/*.csv.gz

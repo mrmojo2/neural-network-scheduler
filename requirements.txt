@@ -1,0 +1,9 @@
+# ml/.venv (training, analysis). Versions used when this repository was set up.
+torch==2.13.0
+numpy==2.5.1
+pandas==3.0.3
+scipy==1.18.0
+scikit-learn==1.9.0
+networkx==3.6.1
+torchviz==0.0.3
+graphviz==0.21
