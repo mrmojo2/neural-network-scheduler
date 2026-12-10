@@ -3,3 +3,4 @@ norm.json
 *.pt
 /data/
 __pycache__/
+models/parity-untrained/

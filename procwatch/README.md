@@ -60,6 +60,19 @@ accepted / rejected with the reasons), `system.json`, `logs/`, and
 `procwatch/` (the CSVs, compressed with zstd: not in git). Running a block
 again skips its accepted captures and re-captures rejected ones.
 
+### Parity check (before collecting)
+
+```bash
+sudo python3 parity_check.py         # ~1 min: build, record 30 s, compare
+```
+
+Loads `scheds/burstnet_kmod` (untrained model, `dry_run=1`) and records its
+per-prediction inputs (tracepoint `burstnet:burstnet_predict`) together with
+procwatch while a mixed workload runs, then checks that `features.py` derives
+the same 21 inputs at the same wakeups, for every task created during the
+capture. Writes `runs/parity-<time>/parity.json`; PASS or FAIL, with examples
+of any mismatch.
+
 ## Output
 
 ```
