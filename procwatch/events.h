@@ -46,12 +46,23 @@ struct switch_event {
 	char next_comm[TASK_COMM_LEN];
 };
 
+/*
+ * The wakee's fields below are read exactly as scheds/burstnet_kmod reads
+ * them when it predicts (at sched_waking), so the training data's inputs are
+ * the module's inputs.
+ */
 struct waking_event {
 	struct event_hdr hdr;
 	__u32 pid;		/* wakee */
 	__u32 tgid;
 	__u32 waker_pid;	/* current task; if woken from IRQ this is the interrupted task */
 	__u32 waker_tgid;
+	__u32 task_cpu;		/* task_cpu(p): the CPU it last ran on (no CPU chosen yet) */
+	__u32 nr_running;	/* rq->nr_running of task_cpu (0 if unavailable) */
+	__s32 static_prio;	/* nice level, not boosted by priority inheritance */
+	__u32 policy;
+	__u32 kthread;		/* PF_KTHREAD: the module skips kernel threads */
+	__u32 __pad;
 	char comm[TASK_COMM_LEN];
 	char waker_comm[TASK_COMM_LEN];
 };
@@ -64,6 +75,10 @@ struct wakeup_event {
 	__u32 policy;
 	__u32 target_cpu;	/* runqueue the task was placed on */
 	__u32 is_new;		/* 1 = first wakeup of a newly forked task */
+	__u32 nr_running;	/* rq->nr_running of target_cpu, after the enqueue (0 if unavailable) */
+	__s32 static_prio;
+	__u32 kthread;
+	__u32 __pad;
 	char comm[TASK_COMM_LEN];
 };
 

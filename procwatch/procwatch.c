@@ -141,7 +141,8 @@ static int handle_event(void *ctx, void *data, size_t size)
 		put_comm(f, e->comm);
 		fprintf(f, ",%u,%u,", e->waker_pid, e->waker_tgid);
 		put_comm(f, e->waker_comm);
-		fputc('\n', f);
+		fprintf(f, ",%u,%u,%d,%u,%u\n", e->task_cpu, e->nr_running, e->static_prio,
+			e->policy, e->kthread);
 		break;
 	}
 	case EV_WAKEUP: {
@@ -149,7 +150,8 @@ static int handle_event(void *ctx, void *data, size_t size)
 
 		fprintf(f, "%llu,%u,%u,%u,", e->hdr.ts_ns, e->hdr.cpu, e->pid, e->tgid);
 		put_comm(f, e->comm);
-		fprintf(f, ",%d,%u,%u,%u\n", e->prio, e->policy, e->target_cpu, e->is_new);
+		fprintf(f, ",%d,%u,%u,%u,%u,%d,%u\n", e->prio, e->policy, e->target_cpu,
+			e->is_new, e->nr_running, e->static_prio, e->kthread);
 		break;
 	}
 	case EV_EXIT: {
@@ -169,8 +171,10 @@ static const char *headers[EV_MAX] = {
 	[EV_SWITCH] = "ts_ns,cpu,prev_pid,prev_tgid,prev_comm,prev_prio,prev_policy,"
 		      "prev_state,preempt,prev_sum_exec_ns,next_pid,next_tgid,next_comm,"
 		      "next_prio,next_policy,nr_running",
-	[EV_WAKING] = "ts_ns,cpu,pid,tgid,comm,waker_pid,waker_tgid,waker_comm",
-	[EV_WAKEUP] = "ts_ns,cpu,pid,tgid,comm,prio,policy,target_cpu,is_new",
+	[EV_WAKING] = "ts_ns,cpu,pid,tgid,comm,waker_pid,waker_tgid,waker_comm,"
+		      "task_cpu,nr_running,static_prio,policy,kthread",
+	[EV_WAKEUP] = "ts_ns,cpu,pid,tgid,comm,prio,policy,target_cpu,is_new,"
+		      "nr_running,static_prio,kthread",
 	[EV_EXIT]   = "ts_ns,cpu,pid,tgid,comm,sum_exec_ns",
 };
 

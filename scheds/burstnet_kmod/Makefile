@@ -18,8 +18,8 @@ else
 B := $(CURDIR)/build/$(MODEL)
 all:
 	mkdir -p $(B)
-	cp burstnet.c burstnet_nn.h $(B)/
-	echo 'obj-m := burstnet.o' > $(B)/Makefile
+	cp burstnet.c burstnet_nn.h burstnet_trace.h $(B)/
+	printf 'obj-m := burstnet.o\nCFLAGS_burstnet.o := -I$$(src)\n' > $(B)/Makefile
 	$(PY) $(EXP) --model $(MODELS)/$(MODEL) --out $(B)/burstnet_model.h
 	$(MAKE) -C $(KDIR) M=$(B) modules
 endif

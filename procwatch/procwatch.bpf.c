@@ -46,6 +46,19 @@ extern struct rq runqueues __ksym __weak;
  * cross-CPU cache line bouncing. */
 __u32 have_runqueues = 0;
 
+#define PF_KTHREAD 0x00200000	/* include/linux/sched.h */
+
+/* rq->nr_running of a CPU, as the module reads it (0 if unavailable). */
+static __always_inline __u32 cpu_nr_running(__u32 cpu)
+{
+	struct rq *rq;
+
+	if (!bpf_ksym_exists(&runqueues))
+		return 0;
+	rq = bpf_per_cpu_ptr(&runqueues, cpu);
+	return rq ? rq->nr_running : 0;
+}
+
 static __always_inline void count_drop(__u32 type)
 {
 	__u64 *cnt = bpf_map_lookup_elem(&drops, &type);
@@ -133,6 +146,12 @@ int BPF_PROG(handle_waking, struct task_struct *p)
 	e->tgid = p->tgid;
 	e->waker_pid = (__u32)id;
 	e->waker_tgid = id >> 32;
+	e->task_cpu = p->thread_info.cpu;
+	e->nr_running = cpu_nr_running(e->task_cpu);
+	e->static_prio = p->static_prio;
+	e->policy = p->policy;
+	e->kthread = !!(p->flags & PF_KTHREAD);
+	e->__pad = 0;
 	bpf_probe_read_kernel_str(e->comm, sizeof(e->comm), p->comm);
 	bpf_get_current_comm(e->waker_comm, sizeof(e->waker_comm));
 
@@ -160,6 +179,10 @@ static __always_inline int emit_wakeup(struct task_struct *p, __u32 is_new)
 	e->policy = p->policy;
 	e->target_cpu = p->thread_info.cpu;
 	e->is_new = is_new;
+	e->nr_running = cpu_nr_running(e->target_cpu);
+	e->static_prio = p->static_prio;
+	e->kthread = !!(p->flags & PF_KTHREAD);
+	e->__pad = 0;
 	bpf_probe_read_kernel_str(e->comm, sizeof(e->comm), p->comm);
 
 	bpf_ringbuf_submit(e, submit_flags());

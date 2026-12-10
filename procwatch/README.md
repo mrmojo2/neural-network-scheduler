@@ -82,18 +82,25 @@ periods in each CPU's timeline.
 
 ### waking.csv (`sched_waking`)
 
-`ts_ns, cpu, pid, tgid, comm, waker_pid, waker_tgid, waker_comm`
+`ts_ns, cpu, pid, tgid, comm, waker_pid, waker_tgid, waker_comm, task_cpu, nr_running, static_prio, policy, kthread`
 
 Fires in the waker's context, so `waker_*` identifies who woke the task. When
 the wakeup comes from an interrupt, `waker_*` is whichever task the interrupt
 happened to hit.
 
+This is where `scheds/burstnet_kmod` predicts, and the wakee's fields are read
+the way the module reads them: `task_cpu` is the CPU the task last ran on (no
+CPU has been chosen yet), `nr_running` that CPU's `rq->nr_running` at this
+moment, `static_prio` the nice level (not boosted), `kthread` = `PF_KTHREAD`
+(the module skips kernel threads).
+
 ### wakeup.csv (`sched_wakeup` / `sched_wakeup_new`)
 
-`ts_ns, cpu, pid, tgid, comm, prio, policy, target_cpu, is_new`
+`ts_ns, cpu, pid, tgid, comm, prio, policy, target_cpu, is_new, nr_running, static_prio, kthread`
 
 The moment the task is placed on a runqueue (`target_cpu`). `is_new = 1` marks
-the first wakeup of a newly forked task.
+the first wakeup of a newly forked task (which has no `sched_waking`: the module
+predicts for it here, so `nr_running` is `target_cpu`'s, after the enqueue).
 
 ### exit.csv (`sched_process_exit`)
 

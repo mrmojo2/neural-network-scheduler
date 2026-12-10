@@ -54,6 +54,9 @@
 #include "burstnet_model.h"
 #include "burstnet_nn.h"
 
+#define CREATE_TRACE_POINTS
+#include "burstnet_trace.h"
+
 MODULE_LICENSE("GPL");
 MODULE_DESCRIPTION("BurstNet: per-task EEVDF request from an in-kernel neural network");
 
@@ -311,6 +314,7 @@ static void wake(struct task_struct *p, bool is_new)
 	raw_spin_unlock_irqrestore(&bucket_lock[b], flags);
 
 	ns = predict_ns(x);
+	trace_burstnet_predict(now, p->pid, is_new, x, ns);
 	if (dry_run)
 		return;
 	raw_spin_lock_irqsave(&bucket_lock[b], flags);
@@ -370,7 +374,11 @@ static void probe_switch(void *data, bool preempt, struct task_struct *prev,
 			t->elapsed += now - t->run_start;
 			t->run_start = 0;
 			t->last_stop = now;
-			if (prev_state == TASK_RUNNING)
+			/* Preempted (even while setting itself to sleep) or still
+			 * runnable: the task stays queued, the burst goes on. It
+			 * blocks only when it switches out voluntarily with a
+			 * non-running state (as __schedule() and features.py). */
+			if (preempt || prev_state == TASK_RUNNING)
 				t->n_requeue++;
 			else if (t->in_burst)
 				end_burst(t, prev_state);
