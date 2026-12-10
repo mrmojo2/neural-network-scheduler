@@ -12,7 +12,9 @@ Every input is computed exactly as the module computes it at that moment
 """
 from __future__ import annotations
 
+import io
 import json
+import subprocess
 from pathlib import Path
 
 import torch
@@ -91,6 +93,39 @@ REQ_MAX_NS = 12_000_000     # 12 ms
 CAP_NS = REQ_MAX_NS
 # The kernel's default request on this machine: 0.7 ms * (1 + log2(8 CPUs)).
 DEFAULT_REQUEST_NS = 2_800_000
+
+
+# --- files --------------------------------------------------------------------
+# Datasets are CSVs compressed with zstd (the zstd command: no extra Python
+# package needed).
+
+def data_files(paths) -> list[Path]:
+    """CSV files (plain or .csv.zst) given as files or directories."""
+    out = []
+    for p in map(Path, paths):
+        out += sorted([*p.glob("*.csv"), *p.glob("*.csv.zst")]) if p.is_dir() else [p]
+    return out
+
+
+def read_csv(path, **kw):
+    import pandas as pd
+    path = Path(path)
+    if path.suffix != ".zst":
+        return pd.read_csv(path, **kw)
+    with subprocess.Popen(["zstd", "-dc", str(path)], stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL) as z:
+        df = pd.read_csv(z.stdout, **kw)
+        z.kill()
+    return df
+
+
+def write_csv_zst(df, path) -> None:
+    with subprocess.Popen(["zstd", "-q", "-f", "-T0", "-o", str(path)],
+                          stdin=subprocess.PIPE) as z:
+        with io.TextIOWrapper(z.stdin, encoding="utf-8") as w:
+            df.to_csv(w, index=False)
+    if z.returncode:
+        raise RuntimeError(f"zstd failed writing {path}")
 
 
 # --- model --------------------------------------------------------------------

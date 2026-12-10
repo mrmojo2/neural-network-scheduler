@@ -4,6 +4,7 @@
 Usage:
     python train.py data/dataset-v1 [--out models/run1]
     python train.py data/dataset-v1 --leave-out compile --out models/loo-compile
+    python train.py data/dataset-v1 --select-size --out models/run1
 
 DATA is a directory of per-capture CSVs (features.py --out-dir) or CSV files.
 Everything below is fixed in experiments/00-dataset.md, before any data
@@ -34,6 +35,11 @@ Metrics, on each test set:
              (1.0 = off by a factor of 2)
   secondary  share more than 2x too short (extra preemptions: the costly
              direction), share within 2x, per family and per level
+Network size (--select-size): each candidate (--candidates) is trained and
+scored with the primary metric on the VALIDATION set (block 4); the smallest
+(fewest multiply-adds, the kernel's cost) within --size-margin (0.02) of the
+best is kept. Only the chosen network is evaluated on the test sets.
+
 Baselines, on the same rows: the default request (2.8 ms for every task),
 the global median, the previous burst, EWMA 1/2, EWMA 1/8 (median without
 history), and linear regression on the same inputs. BurstNet beats a baseline
@@ -53,7 +59,7 @@ import torch
 import torch.nn as nn
 
 from common import (CAP_NS, DEFAULT_REQUEST_NS, FEATURES, REQ_MAX_NS, REQ_MIN_NS, TARGET,
-                    BurstNet, save_model)
+                    BurstNet, data_files, read_csv, save_model)
 
 LO, HI = np.log2(REQ_MIN_NS), np.log2(REQ_MAX_NS)
 INFO = ["trace", "family", "level", "block", "split", "status", "tgid", "proc", "role",
@@ -91,12 +97,12 @@ def sample_capture(d: pd.DataFrame, quota: int, max_share: float, rng) -> pd.Dat
 
 
 def load(paths: list[Path], args) -> dict[str, pd.DataFrame]:
-    files = [f for p in paths for f in (sorted(p.glob("*.csv")) if p.is_dir() else [p])]
+    files = data_files(paths)
     dtypes = {c: "float32" for c in FEATURES + [TARGET]}
     dtypes.update(trace="str", family="str", split="str", status="str", proc="str",
                   role="str", tgid="int32", burst_ns="float64")
     # captures per (family, level) in train / val, to spread a cell's quota
-    heads = {f: pd.read_csv(f, nrows=1, dtype=dtypes) for f in files}
+    heads = {f: read_csv(f, nrows=1, dtype=dtypes) for f in files}
     heads = {f: h for f, h in heads.items() if len(h)}
     cells: dict[tuple, int] = {}
     for h in heads.values():
@@ -122,7 +128,7 @@ def load(paths: list[Path], args) -> dict[str, pd.DataFrame]:
                 continue
             if s not in ("train", "val", "test"):
                 continue
-        d = pd.read_csv(f, usecols=INFO + FEATURES + [TARGET], dtype=dtypes)
+        d = read_csv(f, usecols=INFO + FEATURES + [TARGET], dtype=dtypes)
         if s in ("train", "val"):
             per_cell = args.per_cell if s == "train" else args.per_cell // 5
             quota = per_cell // cells[(s, fam, r0.level)]
@@ -258,6 +264,40 @@ def train_model(Xtr, ytr, Xva, yva, args, device) -> tuple[BurstNet, list[dict]]
     return model, history
 
 
+def macs(n_in: int, hidden: list[int]) -> int:
+    """Multiply-adds per prediction: what the kernel pays at every wakeup."""
+    sizes = [n_in, *hidden, 1]
+    return sum(a * b for a, b in zip(sizes, sizes[1:]))
+
+
+def select_size(X, y, parts, args) -> tuple[BurstNet, list[dict], dict]:
+    """Train every candidate; keep the smallest within the margin of the best,
+    judged on validation (block 4) with the primary metric."""
+    table = []
+    for cand in args.candidates:
+        hidden = [int(h) for h in cand.split(",")]
+        print(f"\n--- candidate {cand}: {macs(len(FEATURES), hidden):,} multiply-adds")
+        args.hidden = hidden
+        torch.manual_seed(args.seed)
+        model, history = train_model(X["train"], y["train"], X["val"], y["val"], args, args.device)
+        with torch.no_grad():
+            pv = model.cpu()(torch.tensor(X["val"])).numpy()
+        val = evaluate(parts["val"], pv)["primary_mae_log2"]
+        table.append({"hidden": hidden, "macs": macs(len(FEATURES), hidden), "val_primary": val,
+                      "model": model, "history": history})
+    best = min(t["val_primary"] for t in table)
+    ok = [t for t in table if t["val_primary"] <= best + args.size_margin]
+    chosen = min(ok, key=lambda t: t["macs"])
+    print(f"\nsize selection (validation, block 4; margin {args.size_margin}):")
+    for t in table:
+        mark = " <- chosen" if t is chosen else ""
+        print(f"  {str(t['hidden']):10} {t['macs']:6,} multiply-adds  val PRIMARY {t['val_primary']:.4f}{mark}")
+    args.hidden = chosen["hidden"]
+    info = [{k: v for k, v in t.items() if k not in ("model", "history")} for t in table]
+    return chosen["model"], chosen["history"], {"candidates": info, "chosen": chosen["hidden"],
+                                                 "margin": args.size_margin}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -273,6 +313,12 @@ def main() -> int:
                     help="most of a capture's quota one process may supply")
     ap.add_argument("--max-test-per-capture", type=int, default=200_000)
     ap.add_argument("--hidden", type=int, nargs="+", default=[32, 32])
+    ap.add_argument("--select-size", action="store_true",
+                    help="choose the hidden layers among --candidates on validation")
+    ap.add_argument("--candidates", nargs="+", default=["8", "16", "16,16", "32,32"],
+                    help="hidden layer sizes to try, e.g. 16 16,16 (default: 8 16 16,16 32,32)")
+    ap.add_argument("--size-margin", type=float, default=0.02,
+                    help="keep the smallest candidate within this of the best (validation)")
     ap.add_argument("--epochs", type=int, default=100)
     ap.add_argument("--patience", type=int, default=8)
     ap.add_argument("--batch", type=int, default=1024)
@@ -301,7 +347,11 @@ def main() -> int:
     X = {s: d[FEATURES].to_numpy(np.float32) for s, d in parts.items()}
     y = {s: d[TARGET].to_numpy(np.float32) for s, d in parts.items()}
     t0 = time.time()
-    model, history = train_model(X["train"], y["train"], X["val"], y["val"], args, args.device)
+    selection = None
+    if args.select_size:
+        model, history, selection = select_size(X, y, parts, args)
+    else:
+        model, history = train_model(X["train"], y["train"], X["val"], y["val"], args, args.device)
     train_s = time.time() - t0
 
     results = {}
@@ -320,6 +370,7 @@ def main() -> int:
     meta = {
         "features": FEATURES, "target": TARGET, "cap_ns": CAP_NS,
         "request_range_ns": [REQ_MIN_NS, REQ_MAX_NS], "hidden": args.hidden,
+        "macs": macs(len(FEATURES), args.hidden), "size_selection": selection,
         "data": args.data, "leave_out": args.leave_out, "args": vars(args),
         "sizes": {s: len(d) for s, d in parts.items()},
         "captures": {s: sorted(d.trace.unique()) for s, d in parts.items()},

@@ -3,7 +3,7 @@
 
 Usage:
     python features.py CAPTURE [CAPTURE ...] -o data/wakeups.csv
-    python features.py runs/dataset-v1/* --out-dir data/dataset-v1   # one CSV per capture
+    python features.py runs/dataset-v1/* --out-dir data/dataset-v1   # one .csv.zst per capture
 
 CAPTURE is a capture of procwatch/collect.py (runs/dataset-v1/<id>/, holding
 config.json and procwatch/) or a bare procwatch output directory. The CSVs may
@@ -45,7 +45,7 @@ import pandas as pd
 
 from common import (CAP_NS, FAIR_POLICIES, FEATURES, REQ_MAX_NS, REQ_MIN_NS,
                     SCHED_BATCH, SCHED_IDLE, TARGET, TASK_DEAD, TASK_NOLOAD,
-                    TASK_UNINTERRUPTIBLE, prio_to_weight)
+                    TASK_UNINTERRUPTIBLE, prio_to_weight, write_csv_zst)
 
 ALPHA_FAST = 1 / 2
 ALPHA_SLOW = 1 / 8
@@ -380,10 +380,12 @@ def main() -> int:
     g.add_argument("-o", "--out", type=Path, default=Path("data/wakeups.csv"),
                    help="one CSV for every capture")
     g.add_argument("--out-dir", type=Path,
-                   help="one CSV per capture, <out-dir>/<capture>.csv (what train.py reads)")
-    ap.add_argument("--max-switches", type=int, default=2_000_000,
+                   help="one compressed CSV per capture, <out-dir>/<capture>.csv.zst "
+                        "(what train.py reads)")
+    ap.add_argument("--max-switches", type=int, default=4_000_000,
                     help="use at most this many switch events per capture, from the "
-                         "start (default 2M, ~3 GB RAM peak; 0 = no limit)")
+                         "start (default 4M: ~3.5 GB RAM peak, >= 36 s of the busiest "
+                         "pilot capture; 0 = no limit)")
     args = ap.parse_args()
     cap = args.max_switches or None
 
@@ -401,7 +403,7 @@ def main() -> int:
               f"in request range {df.burst_ns.between(REQ_MIN_NS, REQ_MAX_NS).mean():.1%}, "
               f">= 12 ms {(df.burst_ns >= REQ_MAX_NS).mean():.1%}")
         if args.out_dir:
-            df.to_csv(args.out_dir / f"{df.trace.iloc[0] if len(df) else t.name}.csv", index=False)
+            write_csv_zst(df, args.out_dir / f"{df.trace.iloc[0] if len(df) else t.name}.csv.zst")
         else:
             df.to_csv(args.out, mode="w" if total == 0 else "a", header=total == 0, index=False)
         total += len(df)

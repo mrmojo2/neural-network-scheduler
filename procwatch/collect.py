@@ -2,6 +2,7 @@
 """Collect the training dataset of experiments/00-dataset.md.
 
     sudo python3 procwatch/collect.py --pilot            # each family alone, once
+    sudo python3 procwatch/collect.py --pilot 2 --only io,interactive   # a later pilot round
     sudo python3 procwatch/collect.py --block 1          # 18 captures, shuffled
     sudo python3 procwatch/collect.py --block 5          # + every family at 150 %, + mixed
     sudo python3 procwatch/collect.py --block 1 --only compile:100   # one cell
@@ -63,14 +64,16 @@ K = {50: 2, 100: 6, 150: 10, 200: 14}
 
 # Foreground parameters, sized to about 2 CPUs. Set from the pilot and
 # recorded in experiments/00-dataset.md; every capture copies them into
-# config.json.
+# config.json. Pilot 1 (runs/dataset-v1-pilot, foreground CPUs): periodic
+# 1.74, compile 1.69 (kept); request-response 3.66 at 10000 rps, message-
+# passing 0.97, io 0.48 with 4 jobs, interactive 3.26 uncapped (changed).
 PARAMS = {
     "periodic_threads": 4, "periodic_util": 1.5,
-    "schbench_message_threads": 2, "schbench_workers": 2, "schbench_rps": 10000,
+    "schbench_message_threads": 2, "schbench_workers": 2, "schbench_rps": 5000,
     "make_jobs": 2,
-    "messaging_groups": 1, "messaging_loops": 20, "pipe_loops": 20000, "messaging_pause_s": 0.1,
-    "fio_jobs": 4,
-    "aquarium_fish": 1000,
+    "messaging_groups": 1, "messaging_loops": 40, "pipe_loops": 20000, "messaging_pause_s": 0.05,
+    "fio_jobs": 16,
+    "aquarium_fish": 1000, "aquarium_vsync": True,
 }
 PORT = 8125
 
@@ -117,9 +120,15 @@ def fg_io(seed, d, out):
 
 def fg_interactive(seed, d, out):
     url = f"http://127.0.0.1:{PORT}/aquarium/aquarium.html?numFish={PARAMS['aquarium_fish']}"
+    cmd = browser_cmd(url, str(out / ".chromium-profile"))
+    if PARAMS["aquarium_vsync"]:
+        # As a browser normally runs: frames paced by the display (60 Hz).
+        # Uncapped (the frame-rate benchmark's setting) it takes every free CPU
+        # (3.26 CPUs alone in pilot 1), so it cannot be held near 2 CPUs.
+        cmd = [c for c in cmd if c not in ("--disable-gpu-vsync", "--disable-frame-rate-limit")]
     return [("aquarium-server", [sys.executable, str(AQUARIUM / "server.py"), "--port", str(PORT),
                                  "--frames", str(out / "aquarium_frames.txt")], None),
-            ("chromium", browser_cmd(url, str(out / ".chromium-profile")), None)]
+            ("chromium", cmd, None)]
 
 
 FOREGROUND = {
@@ -358,10 +367,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--block", type=int, choices=range(1, 6))
-    g.add_argument("--pilot", action="store_true", help="each family alone (no background), once")
+    g.add_argument("--pilot", type=int, nargs="?", const=1, metavar="ROUND",
+                   help="each family alone (no background), once; ROUND (default 1) after "
+                        "changing parameters")
     g.add_argument("--desktop", type=int, metavar="SECONDS",
                    help="record while you use the desktop (test only)")
-    ap.add_argument("--only", help="one cell, FAMILY:LEVEL (with --block) or FAMILY (with --pilot)")
+    ap.add_argument("--only", help="cells, comma-separated: FAMILY:LEVEL (with --block) "
+                                   "or FAMILY (with --pilot)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, run nothing")
     ap.add_argument("--force", action="store_true",
                     help="run even if the machine check fails (the capture is then rejected)")
@@ -371,8 +383,13 @@ def main():
         out_root = ROOT / "runs" / f"{DATASET}-pilot"
         cells = [(f, None) for f in FAMILIES]
         if a.only:
-            cells = [c for c in cells if c[0] == a.only]
-        plan = [(f"pilot-{f}", f, lv, 0, {"block": None, "role": "pilot"}) for f, lv in cells]
+            want = a.only.split(",")
+            if set(want) - set(FAMILIES):
+                sys.exit(f"unknown families: {set(want) - set(FAMILIES)}")
+            cells = [c for c in cells if c[0] in want]
+        tag = "pilot" if a.pilot == 1 else f"pilot{a.pilot}"
+        plan = [(f"{tag}-{f}", f, lv, 0, {"block": None, "role": "pilot", "pilot_round": a.pilot})
+                for f, lv in cells]
     elif a.desktop:
         out_root = ROOT / "runs" / DATASET
         plan = [("desktop", "desktop", None, 0, {"block": 5, "role": "test-desktop"})]
@@ -381,10 +398,10 @@ def main():
         cells = block_cells(a.block)
         order = [cell_id(a.block, f, lv) for f, lv in cells]
         if a.only:
-            fam, _, lv = a.only.partition(":")
-            cells = [c for c in cells if c[0] == fam and str(c[1]) == lv]
-            if not cells:
-                sys.exit(f"no cell {a.only} in block {a.block}")
+            want = a.only.split(",")
+            cells = [c for c in cells if f"{c[0]}:{c[1]}" in want]
+            if len(cells) != len(want):
+                sys.exit(f"not all of {a.only} are cells of block {a.block}")
         plan = []
         for i, (f, lv) in enumerate(cells):
             role = ("train" if a.block <= 3 else "val" if a.block == 4 else "test")

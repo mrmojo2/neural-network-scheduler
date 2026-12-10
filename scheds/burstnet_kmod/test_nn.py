@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Check that the kernel module's C arithmetic (burstnet_nn.h, compiled into
 test_nn) gives exactly the numbers of the Python mirror in
-ml/neural_net/export_kernel_model.py, on real dataset rows.
+ml/neural_net/export_kernel_model.py, for the given model: on dataset rows
+(--data) or on random inputs.
 
-    ../../ml/.venv/bin/python test_nn.py [--rows 20000]
+    ../../ml/.venv/bin/python test_nn.py --model ../../ml/neural_net/models/<run> [--data DIR]
 """
 import argparse
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -21,16 +23,26 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", type=int, default=20000)
     ap.add_argument("--model", type=Path, required=True)
+    ap.add_argument("--data", type=Path, help="dataset (features.py --out-dir); default: random inputs")
     args = ap.parse_args()
-    subprocess.run(["cc", "-O2", "-Wall", "-o", str(HERE / "test_nn"), str(HERE / "test_nn.c")],
-                   check=True)
     feats, q, cap_q8, *_ = ek.quantize(args.model)
+    tmp = Path(tempfile.mkdtemp(prefix="burstnet-test-"))
+    ek.write_header(feats, q, cap_q8, args.model, tmp / "burstnet_model.h")   # this model's header
+    # compiled in tmp: "burstnet_model.h" must be this model's, never a stale one beside test_nn.c
+    (tmp / "test_nn.c").write_text((HERE / "test_nn.c").read_text())
+    subprocess.run(["cc", "-O2", "-Wall", f"-I{tmp}", "-I", str(HERE), "-o", str(tmp / "test_nn"),
+                    str(tmp / "test_nn.c")], check=True)
     rng = np.random.default_rng(0)
 
-    import pandas as pd
-    d = pd.read_csv(HERE.parents[1] / "ml/neural_net/data/enqueues.csv", usecols=feats,
-                    nrows=2_000_000).sample(args.rows, random_state=0)
-    X = d[feats].to_numpy(np.float64)
+    if args.data:
+        from common import data_files, read_csv
+        import pandas as pd
+        d = pd.concat([read_csv(f, usecols=feats) for f in data_files([args.data])])
+        X = d.sample(min(args.rows, len(d)), random_state=0)[feats].to_numpy(np.float64)
+    else:   # plausible values: log2 inputs 0..30, everything else 0..1
+        X = np.where([f.startswith("log2_") for f in feats],
+                     rng.uniform(0, 30, (args.rows, len(feats))),
+                     rng.integers(0, 2, (args.rows, len(feats))).astype(np.float64))
     Xq = np.zeros(X.shape, np.int64)
     for i, f in enumerate(feats):
         if f.startswith("log2_") and f != "log2_weight":
@@ -44,7 +56,7 @@ def main():
 
     lines = ["F " + " ".join(map(str, r)) for r in Xq.tolist()]
     lines += [f"L {v}" for v in raw.tolist()] + [f"E {y}" for y in ys.tolist()]
-    out = subprocess.run([str(HERE / "test_nn")], input="\n".join(lines), text=True,
+    out = subprocess.run([str(tmp / "test_nn")], input="\n".join(lines), text=True,
                          capture_output=True, check=True).stdout.split()
     out = np.array(out, dtype=object)
     n1, n2 = len(Xq), len(raw)

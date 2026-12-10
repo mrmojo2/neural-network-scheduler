@@ -123,7 +123,7 @@ reachable; its actual demand is measured in the pilot and recorded.
 | compile | `make -j2` in an out-of-tree, configured build of `~/src/binutils-2.35.2` (`--disable-werror`), restored to the configured state before every capture | does not finish in 90 s; many short-lived processes |
 | message-passing | `perf bench sched messaging` (loop) and `perf bench sched pipe` | messaging takes every free CPU. The pilot checks whether it can be held near 2 CPUs by running it on/off. Affinity or cgroup limits are not used (they change the scheduling). If it can't, its real demand is recorded and accepted |
 | io | `fio`: synchronous random 4 KiB reads, O_DIRECT, 2 GiB file | real blocking on the device |
-| interactive | WebGL aquarium in Chromium (as `benchmark/aquarium`), 1000 fish | the browser's own demand, measured |
+| interactive | WebGL aquarium in Chromium, 1000 fish, **vsync on (60 fps), as a browser normally runs** | uncapped (the frame-rate benchmark's setting) it took 3.26 CPUs alone and throttled the package (pilot 1); experiment 01's benchmark stays uncapped |
 
 ### Load levels (the background)
 Level = total CPU demand / 8 CPUs. The background is `stress-ng --cpu K`:
@@ -178,6 +178,16 @@ procwatch dropped events, the machine check failed, or the CPU throttled.
   module is in the same position for tasks that existed before it was loaded,
   so these are kept, marked `has_hist = 0`.
 
+## Network size (fixed 2026-12-10, before any data)
+
+The data does not limit the size (about 1M training wakeups); the kernel's
+cost does: the network runs at every wakeup. Candidates: one hidden layer of
+8 or 16, two of 16, two of 32 (176 to 1,728 multiply-adds). Each is trained
+and scored with the primary metric on **validation (block 4)**; the
+**smallest within 0.02 of the best** is kept (`train.py --select-size`). Only
+the chosen network is evaluated on the test sets. Its in-kernel cost is
+measured from the module's own counter (`inference_ns_total`).
+
 ## Fixed now: split, weighting, metric, baselines
 
 Fixed before any data exists, so none of them is chosen after seeing results.
@@ -227,6 +237,36 @@ only if it is better on block 5 **and** on the 150 % **and** the mixed captures.
      Collection starts only when they match.
 4. Commit. Blocks 1–5 (`sudo python3 procwatch/collect.py --block k`),
    committing the summaries after every block.
+
+## Pilot and parity (2026-12-10)
+
+**Pilot 1** (`runs/dataset-v1-pilot/pilot-*`), each family alone, foreground
+CPUs: periodic 1.74, compile 1.69, request-response 3.66, message-passing
+0.97, io 0.48, interactive 3.26 (rejected: throttled). Changed for pilot 2:
+schbench 10000 -> 5000 requests/s; messaging pause 0.1 -> 0.05 s and loops
+20 -> 40; fio 4 -> 16 jobs; aquarium with vsync. Also found: the compile
+tree, configured only at the top, finished in 71 s at -j2; it is now
+configured in every subproject and cleaned (compiles past 90 s).
+
+**Deviation: at most 4M context switches per capture are used.**
+features.py needs about 0.75 GB per million switches; message-passing and io
+make 75-105k switches/s (up to 10M per capture), more than this machine's
+RAM. 4M switches (3.5 GB) is at least 36 s of the busiest pilot capture. The
+two halves of those 36 s have the same burst distribution (message-passing
+p10/p50/p90 9.8/12.2/26.7 us vs 9.8/12.3/27.4 us; io identical), and 99.5 %
+or more of their bursts are under the 0.25 ms minimum request. Feature CSVs
+are written compressed (zstd): uncompressed they would need ~40 GB.
+
+**Parity 1** (`runs/parity-20261210-231402`): every input passed except the
+time inputs, from the method, not the definitions. Loaded before procwatch,
+the module's probe ran first and spent ~6.6 us predicting, so procwatch
+stamped every wakeup that much late (5-95 %: 5.4-7.8 us) and the sleeps it
+derived were long by as much; burst lengths differed by a median 0.14 us
+(two probes cannot read the clock at one instant). Fixed: procwatch attaches
+first, and time inputs also pass within 2 us. With that tolerance every
+burst-history input passes on run 1. The ~6.6 us is also a first estimate of
+the module's cost per wakeup (with its tracepoint on): ~0.4 CPU at the
+59k wakeups/s of that run. Experiment 01 must measure it.
 
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,

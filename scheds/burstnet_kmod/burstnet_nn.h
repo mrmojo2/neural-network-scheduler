@@ -22,9 +22,10 @@ static inline u64 exp2_q8(s64 y)
 	return ((1ULL << (y >> 8)) * bn_exp2_tbl[y & 255]) >> 16;
 }
 
+/* BN_HIDDEN (1 or 2) hidden ReLU layers, then one output. */
 static inline s64 forward(const s32 *x)
 {
-	s32 h1[BN_H1], h2[BN_H2];
+	s32 h1[BN_H1];
 	s64 acc;
 	int i, j;
 
@@ -35,6 +36,14 @@ static inline s64 forward(const s32 *x)
 		acc >>= BN_QW;
 		h1[i] = acc > 0 ? (s32)acc : 0;
 	}
+#if BN_HIDDEN == 1
+	acc = bn_b2[0];
+	for (j = 0; j < BN_H1; j++)
+		acc += (s64)h1[j] * bn_w2[j];
+	return acc >> BN_QW;
+#else
+	s32 h2[BN_H2];
+
 	for (i = 0; i < BN_H2; i++) {
 		acc = bn_b2[i];
 		for (j = 0; j < BN_H1; j++)
@@ -46,6 +55,7 @@ static inline s64 forward(const s32 *x)
 	for (j = 0; j < BN_H2; j++)
 		acc += (s64)h2[j] * bn_w3[j];
 	return acc >> BN_QW;
+#endif
 }
 
 #endif

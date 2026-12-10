@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from common import REQ_MAX_NS, REQ_MIN_NS, load_model
+from common import REQ_MAX_NS, REQ_MIN_NS, data_files, load_model, read_csv
 
 
 def fmt_ns(ns: float) -> str:
@@ -37,8 +37,7 @@ def main() -> None:
     args = ap.parse_args()
 
     model, meta = load_model(args.model_dir)
-    files = sorted(args.data.glob("*.csv")) if args.data.is_dir() else [args.data]
-    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    df = pd.concat([read_csv(f) for f in data_files([args.data])], ignore_index=True)
     with torch.no_grad():
         pred = model(torch.as_tensor(df[meta["features"]].to_numpy(np.float32))).numpy()
     lo, hi = np.log2(REQ_MIN_NS), np.log2(REQ_MAX_NS)

@@ -146,12 +146,23 @@ def record(seconds, force):
             INSTANCE.rmdir()
         except OSError:
             pass
+        try:   # the module's counters: inference_ns_total / predictions = the network's cost
+            stats = Path("/sys/module/burstnet/parameters/stats").read_text().strip()
+        except OSError:
+            stats = None
         subprocess.run([str(KMOD / "burstnet.sh"), "unload"], check=False)
         if pw and pw.poll() is None:
             pw.send_signal(2)
             pw.wait(timeout=60)
     machine.end(out)
-    config.update({"tracefs_overrun": overrun,
+    cost = None
+    if stats:
+        kv = stats.split()
+        pred, inf = int(kv[kv.index("predictions") + 1]), int(kv[kv.index("inference_ns_total") + 1])
+        cost = inf / pred if pred else None
+        print(f"module: {pred:,} predictions, network {cost:.0f} ns per prediction (mean)")
+    config.update({"module_stats": stats, "inference_ns_per_prediction": cost,
+                   "tracefs_overrun": overrun,
                    "ended": datetime.now().isoformat(timespec="seconds")})
     (out / "config.json").write_text(json.dumps(config, indent=1) + "\n")
     convert_trace(raw, out / "module_predict.csv", len(load_features()))
