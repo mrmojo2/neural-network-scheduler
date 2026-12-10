@@ -240,8 +240,12 @@ def capture(cid, out_root, family, level, k, user, force, extra):
     os.sync()
     Path("/proc/sys/vm/drop_caches").write_text("3")
 
-    # 2. the machine
-    machine.begin(out, force=force)
+    # 2. the machine (nothing is left behind if it refuses to start)
+    try:
+        machine.begin(out, force=force)
+    except SystemExit:
+        shutil.rmtree(out, ignore_errors=True)
+        raise
 
     config = {"id": cid, "dataset": out_root.name, "family": family, "level": level,
               "stress_workers": k, "seed": seed, "duration_s": DURATION, **extra,

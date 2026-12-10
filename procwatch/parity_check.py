@@ -45,6 +45,13 @@ WORK = ROOT / "work"
 # is a 256-entry table on 8 mantissa bits (error < 0.01) and its EWMAs are
 # integer, so values agree closely but not bit for bit.
 TOL_LOG2 = 0.03
+# Times (bursts, sleeps and their EWMAs) are also accepted within TOL_NS: two
+# probes on one tracepoint cannot read the clock at the same instant (median
+# 0.14 us apart on bursts in the first run), which in log2 is large only for
+# times of a few us, all far below the 0.25 ms minimum request.
+TOL_NS = 2_000
+TIME_INPUTS = {"log2_sleep", "log2_prev1", "log2_prev2", "log2_prev3", "log2_ewma_fast",
+               "log2_ewma_slow", "log2_ewma_absdev", "log2_ewma_sleep"}
 TOL_FRACTION = 0.02          # ewma_preempted
 TOL_FLAG = 0.01              # 0/1 inputs, log2_weight (table rounded to 1/256)
 PASS_MATCHED = 0.99          # share of the capture's wakeups found in the module's log
@@ -99,17 +106,22 @@ def record(seconds, force):
               "started": datetime.now().isoformat(timespec="seconds")}
 
     env = dict(os.environ, BURSTNET_MODEL=MODEL)
-    subprocess.run([str(KMOD / "burstnet.sh"), "load", "dry_run=1"], env=env, check=True)
     raw = out / "module_trace.txt"
     procs, pw, reader = [], None, None
+    # procwatch attaches BEFORE the module loads, so at every tracepoint its
+    # probe runs first and its timestamps are not delayed by the module's
+    # (the first run, module first, put every wakeup ~6.6 us late: the time
+    # the module spends predicting).
+    pw = subprocess.Popen([str(PROCWATCH), "-o", str(out / "procwatch"), "-l", out.name,
+                           "-d", str(seconds + 120)], stdout=subprocess.DEVNULL)
+    time.sleep(1)
     try:
+        subprocess.run([str(KMOD / "burstnet.sh"), "load", "dry_run=1"], env=env, check=True)
         INSTANCE.mkdir(exist_ok=True)
         (INSTANCE / "buffer_size_kb").write_text("16384")      # per CPU
         (INSTANCE / "events/burstnet/burstnet_predict/enable").write_text("1")
         reader = subprocess.Popen(["cat", str(INSTANCE / "trace_pipe")],
                                   stdout=open(raw, "w"))
-        pw = subprocess.Popen([str(PROCWATCH), "-o", str(out / "procwatch"), "-l", out.name,
-                               "-d", str(seconds + 120)], stdout=subprocess.DEVNULL)
         time.sleep(1)
         print(f"recording {seconds} s...", flush=True)
         for name, cmd in workload(seconds, 1):
@@ -118,9 +130,6 @@ def record(seconds, force):
     finally:
         for p in procs:
             kill_session(p)
-        if pw and pw.poll() is None:
-            pw.send_signal(2)
-            pw.wait(timeout=60)
         try:
             (INSTANCE / "events/burstnet/burstnet_predict/enable").write_text("0")
         except OSError:
@@ -138,6 +147,9 @@ def record(seconds, force):
         except OSError:
             pass
         subprocess.run([str(KMOD / "burstnet.sh"), "unload"], check=False)
+        if pw and pw.poll() is None:
+            pw.send_signal(2)
+            pw.wait(timeout=60)
     machine.end(out)
     config.update({"tracefs_overrun": overrun,
                    "ended": datetime.now().isoformat(timespec="seconds")})
@@ -230,8 +242,11 @@ def analyze(out: Path) -> int:
     print(f"\n{'input':<18} {'within tol':>10} {'max |diff|':>10}  tolerance")
     ok = matched.mean() >= PASS_MATCHED
     for f in FEATURES:
-        diff = (m[f"q_{f}"].to_numpy(np.float64) / 256 - m[f].to_numpy(np.float64))
+        mod_v, data_v = m[f"q_{f}"].to_numpy(np.float64) / 256, m[f].to_numpy(np.float64)
+        diff = mod_v - data_v
         within = np.abs(diff) <= tolerance(f)
+        if f in TIME_INPUTS:
+            within |= np.abs(np.exp2(mod_v) - np.exp2(data_v)) <= TOL_NS
         share = float(within.mean())
         ok &= share >= PASS_FEATURE
         bad = m.loc[~within, ["pid", "comm", "event_ts", f, f"q_{f}"]].head(3)
@@ -240,6 +255,7 @@ def analyze(out: Path) -> int:
                             "examples": bad.assign(**{f"q_{f}": bad[f"q_{f}"] / 256})
                                            .to_dict("records")}
         print(f"{f:<18} {share:10.2%} {np.abs(diff).max():10.4f}  {tolerance(f)}"
+              f"{' or 2 us' if f in TIME_INPUTS else ''}"
               f"{'' if share >= PASS_FEATURE else '   <-- MISMATCH'}")
         for r in res["inputs"][f]["examples"] if share < PASS_FEATURE else []:
             print(f"    pid {r['pid']} {r['comm']}: data {r[f]:.4f}  module {r[f'q_{f}']:.4f}")
