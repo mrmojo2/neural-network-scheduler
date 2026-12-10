@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export BurstNet as integer (fixed-point) C code for the kernel module.
 
-    python export_kernel_model.py --model models/<run> [--check data/enqueues.csv]
+    python export_kernel_model.py --model models/<run> [--check data/dataset-v1]
 
 The kernel avoids floating point, so the module runs the network in integers:
 
@@ -12,12 +12,14 @@ The kernel avoids floating point, so the module runs the network in integers:
   weights     Q14  (int32);  biases Q22 (int64)
   sums        int64: sum(x_Q8 * w_Q14) + b_Q22 is Q22; >> 14 gives Q8
   ReLU        max(0, .)
-  output      Q8 log2(remaining burst ns) -> ns with a 256-entry 2^(f/256) table
+  output      Q8 log2(burst ns) -> ns with a 256-entry 2^(f/256) table; the
+              module then clamps it to its request range (min_us, max_us)
 
 Writes ../../scheds/burstnet_kmod/burstnet_model.h. This file also holds an
 exact Python mirror of the C arithmetic (int_forward / l1p_q8 / exp2_q8), and
-with --check it measures, on the wakeup rows of the dataset, how far the
-integer network is from the float one and from the truth.
+with --check it measures, on a sample of the dataset's wakeups, how far the
+integer network is from the float one and from the truth, after the module's
+clamp to the request range.
 """
 from __future__ import annotations
 
@@ -30,7 +32,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "scheds" / "burstnet_kmod" / "burstnet_model.h"
 QX, QW = 8, 14                      # input/activation and weight fractional bits
-CAP_NS = 100_000_000
+CAP_NS = 12_000_000                 # common.CAP_NS (no torch import needed here)
+REQ_MIN_NS, REQ_MAX_NS = 250_000, 12_000_000   # burstnet.c min_us, max_us defaults
 SCHED_PRIO_TO_WEIGHT = [
     88761, 71755, 56483, 46273, 36291, 29154, 23254, 18705, 14949, 11916,
     9548, 7620, 6100, 4904, 3906, 3121, 2501, 1991, 1586, 1277,
@@ -129,12 +132,16 @@ def write_header(feats, q, cap_q8, model: Path, out: Path = OUT) -> None:
 
 def check(dataset: Path, feats, q, layers, mean, std, cap_q8) -> None:
     import pandas as pd
+    files = sorted(dataset.glob("*.csv")) if dataset.is_dir() else [dataset]
     parts = []
-    for c in pd.read_csv(dataset, usecols=["label", "remaining_ns", *feats], chunksize=1_000_000):
-        parts.append(c[c.is_requeue == 0].sample(frac=0.05, random_state=0))
+    for f in files:
+        for c in pd.read_csv(f, usecols=["family", "burst_ns", *feats], chunksize=1_000_000):
+            parts.append(c.sample(frac=0.05, random_state=0))
     d = pd.concat(parts, ignore_index=True)
+    d["family"] = d.family.fillna("-")
     X = d[feats].to_numpy(np.float64)
-    y = np.log2(np.clip(d.remaining_ns.to_numpy(np.float64), 1, CAP_NS))
+    lo, hi = np.log2(REQ_MIN_NS), np.log2(REQ_MAX_NS)
+    y = np.log2(np.clip(d.burst_ns.to_numpy(np.float64), REQ_MIN_NS, REQ_MAX_NS))
 
     # float reference
     h = (X - mean) / std
@@ -142,7 +149,7 @@ def check(dataset: Path, feats, q, layers, mean, std, cap_q8) -> None:
         h = h @ W.T + b
         if j < len(layers) - 1:
             h = np.maximum(h, 0)
-    pf = np.clip(h[:, 0], 0, cap_q8 / 256)
+    pf = np.clip(h[:, 0], lo, hi)
 
     # integer path: rebuild the raw counters, then compute features as the kernel does
     Xq = np.zeros(X.shape, np.int64)
@@ -154,23 +161,25 @@ def check(dataset: Path, feats, q, layers, mean, std, cap_q8) -> None:
         else:                                       # binaries, fractions, log2_weight
             Xq[:, i] = np.round(col * 256).astype(np.int64)
     yq = np.clip(int_forward(Xq, q), 0, cap_q8)
-    pi = yq / 256
-    ns_err = np.abs(np.log2(np.maximum(exp2_q8(yq), 1)) - pi)
+    ns_err = np.abs(np.log2(np.maximum(exp2_q8(yq), 1)) - yq / 256)
+    # the request the module sets: 2^y in ns, clamped to [min_us, max_us]
+    pi = np.log2(np.clip(exp2_q8(yq).astype(np.float64), REQ_MIN_NS, REQ_MAX_NS))
 
-    print(f"{len(d):,} wakeup rows")
+    print(f"{len(d):,} wakeups (5 % sample), compared after the clamp to the request range")
     print(f"  |integer - float| log2: mean {np.abs(pi - pf).mean():.4f}  "
           f"p99 {np.quantile(np.abs(pi - pf), .99):.4f}  max {np.abs(pi - pf).max():.4f}")
     print(f"  exp2 table error (log2): max {ns_err.max():.5f}")
     print(f"  MAE vs truth: float {np.abs(pf - y).mean():.4f}   integer {np.abs(pi - y).mean():.4f}")
-    for lab, g in d.groupby("label"):
-        m = (d.label == lab).to_numpy()
+    for lab, g in d.groupby("family"):
+        m = (d.family == lab).to_numpy()
         print(f"    {lab:14} float {np.abs(pf[m] - y[m]).mean():.3f}  integer {np.abs(pi[m] - y[m]).mean():.3f}")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--model", type=Path, required=True)
-    ap.add_argument("--check", type=Path, help="dataset CSV: compare integer vs float")
+    ap.add_argument("--check", type=Path,
+                    help="dataset (directory of per-capture CSVs, or a CSV): integer vs float")
     ap.add_argument("--out", type=Path, default=OUT, help=f"header to write (default {OUT})")
     args = ap.parse_args()
     feats, q, cap_q8, layers, mean, std = quantize(args.model)

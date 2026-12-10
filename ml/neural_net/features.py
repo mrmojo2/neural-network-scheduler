@@ -2,7 +2,12 @@
 """Turn raw procwatch captures into a per-wakeup training dataset.
 
 Usage:
-    python features.py TRACE_DIR [TRACE_DIR ...] -o data/wakeups.csv
+    python features.py CAPTURE [CAPTURE ...] -o data/wakeups.csv
+    python features.py runs/dataset-v1/* --out-dir data/dataset-v1   # one CSV per capture
+
+CAPTURE is a capture of procwatch/collect.py (runs/dataset-v1/<id>/, holding
+config.json and procwatch/) or a bare procwatch output directory. The CSVs may
+be compressed (.csv.zst).
 
 One row per wakeup of a task the module handles (user thread, fair policy):
 the point where scheds/burstnet_kmod predicts and sets the task's EEVDF
@@ -30,6 +35,8 @@ Unfinished bursts (experiments/00-dataset.md):
 from __future__ import annotations
 
 import argparse
+import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -55,7 +62,8 @@ WAKING_DTYPES = {
     "nr_running": "int32", "static_prio": "int16", "policy": "int8", "kthread": "int8",
 }
 WAKEUP_DTYPES = {
-    "ts_ns": "int64", "cpu": "int16", "pid": "int32", "policy": "int8", "is_new": "int8",
+    "ts_ns": "int64", "cpu": "int16", "pid": "int32", "tgid": "int32", "policy": "int8",
+    "is_new": "int8",
     "nr_running": "int32", "static_prio": "int16", "kthread": "int8",
 }
 EVENT_COLS = ["event_ts", "nr_running", "static_prio", "policy", "kthread",
@@ -77,8 +85,46 @@ def read_meta(trace: Path) -> dict[str, str]:
 
 def read_events(path: Path, dtypes: dict, max_rows: int | None,
                 max_ts: int | None = None) -> pd.DataFrame:
-    df = pd.read_csv(path, usecols=list(dtypes), dtype=dtypes, nrows=max_rows)
+    """A procwatch CSV, plain or compressed with zstd (decompressed by the zstd
+    command, so no extra Python package is needed)."""
+    zst = path.with_suffix(".csv.zst")
+    if not path.exists() and zst.exists():
+        with subprocess.Popen(["zstd", "-dc", str(zst)], stdout=subprocess.PIPE) as z:
+            df = pd.read_csv(z.stdout, usecols=list(dtypes), dtype=dtypes, nrows=max_rows)
+            z.kill()
+    else:
+        df = pd.read_csv(path, usecols=list(dtypes), dtype=dtypes, nrows=max_rows)
     return df if max_ts is None else df[df.ts_ns <= max_ts]
+
+
+def has_trace(d: Path) -> bool:
+    return (d / "switch.csv").exists() or (d / "switch.csv.zst").exists()
+
+
+def assign_roles(wakeup: pd.DataFrame, sw: pd.DataFrame, config: dict) -> dict[int, str]:
+    """tgid -> role ("foreground:<name>", "background", or absent = other).
+
+    The processes collect.py started are roots; every process they created is
+    found from sched_wakeup_new: a new process (pid == tgid) is created by
+    `current`, the task last switched in on the CPU the event fired on.
+    """
+    roots = {int(f["pid"]): f"foreground:{f['name']}" for f in config.get("foreground", [])}
+    roots.update({int(b["pid"]): "background" for b in config.get("background", [])})
+    new = wakeup[(wakeup.is_new == 1) & (wakeup.pid == wakeup.tgid)].sort_values("ts_ns")
+    cur = sw[["ts_ns", "cpu", "next_tgid"]].sort_values("ts_ns", kind="stable")
+    new = pd.merge_asof(new, cur, on="ts_ns", by="cpu", direction="backward")
+    parent = dict(zip(new.tgid.astype(int), new.next_tgid.fillna(-1).astype(int)))
+    roles: dict[int, str] = {}
+    for tgid in parent:
+        chain, t = [], tgid
+        while t not in roots and t in parent and t not in chain and len(chain) < 64:
+            chain.append(t)
+            t = parent[t]
+        if t in roots:
+            for c in chain:
+                roles[c] = roots[t]
+    roles.update(roots)
+    return roles
 
 
 # ---------------------------------------------------------------------------
@@ -274,7 +320,10 @@ def wakeup_rows(b: pd.DataFrame, cap_ns: int) -> pd.DataFrame:
 
 # ---------------------------------------------------------------------------
 
-def process_trace(trace: Path, max_switches: int | None, cap_ns: int) -> pd.DataFrame:
+def process_trace(capture: Path, max_switches: int | None, cap_ns: int) -> pd.DataFrame:
+    trace = capture / "procwatch" if has_trace(capture / "procwatch") else capture
+    config = json.loads((capture / "config.json").read_text()) \
+        if (capture / "config.json").exists() else {}
     meta = read_meta(trace)
     sw = read_events(trace / "switch.csv", SWITCH_DTYPES, max_switches)
     truncated = max_switches is not None and len(sw) == max_switches
@@ -300,6 +349,7 @@ def process_trace(trace: Path, max_switches: int | None, cap_ns: int) -> pd.Data
     leaders = sw.loc[sw.prev_pid == sw.prev_tgid, ["prev_tgid", "prev_comm"]] \
         .drop_duplicates("prev_tgid", keep="last").set_index("prev_tgid").prev_comm.astype(str)
     rows["proc"] = rows.tgid.map(leaders).fillna(rows.comm)
+    rows["status"] = config.get("status", "")
 
     # Only what the module handles: user threads with a fair policy, at the
     # moment of the wakeup. And never procwatch itself.
@@ -307,9 +357,15 @@ def process_trace(trace: Path, max_switches: int | None, cap_ns: int) -> pd.Data
     rows = rows[(rows.tgid != self_tgid) & (rows.kthread == 0)
                 & rows.policy.isin(FAIR_POLICIES)].copy()
 
-    rows.insert(0, "trace", trace.name)
-    rows.insert(1, "label", meta.get("label", "") or trace.name)
-    keep = ["trace", "label", "pid", "tgid", "comm", "proc", "cpu", "event_ts",
+    # Where the row comes from: the capture and its place in the design.
+    roles = assign_roles(wakeup, sw, config)
+    rows["role"] = rows.tgid.map(roles).fillna("other")
+    rows.insert(0, "trace", config.get("id", capture.name))
+    rows.insert(1, "label", meta.get("label", "") or capture.name)
+    for i, key in enumerate(["family", "level", "block", "role"]):
+        rows.insert(2 + i, "split" if key == "role" else key, config.get(key))
+    keep = ["trace", "label", "family", "level", "block", "split", "status",
+            "pid", "tgid", "comm", "proc", "role", "cpu", "event_ts",
             "start_ts", "burst_ns", "n_runs", "censored", "wait_ns", "sleep_ns",
             *FEATURES, TARGET]
     return rows[keep].sort_values("event_ts", kind="stable").reset_index(drop=True)
@@ -318,8 +374,13 @@ def process_trace(trace: Path, max_switches: int | None, cap_ns: int) -> pd.Data
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("traces", nargs="+", type=Path, help="procwatch output directories")
-    ap.add_argument("-o", "--out", type=Path, default=Path("data/wakeups.csv"))
+    ap.add_argument("traces", nargs="+", type=Path,
+                    help="collect.py captures or procwatch output directories")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("-o", "--out", type=Path, default=Path("data/wakeups.csv"),
+                   help="one CSV for every capture")
+    g.add_argument("--out-dir", type=Path,
+                   help="one CSV per capture, <out-dir>/<capture>.csv (what train.py reads)")
     ap.add_argument("--max-switches", type=int, default=2_000_000,
                     help="use at most this many switch events per capture, from the "
                          "start (default 2M, ~3 GB RAM peak; 0 = no limit)")
@@ -328,24 +389,27 @@ def main() -> int:
 
     # Each capture is processed and appended to the output on its own, so
     # memory use is bounded by the largest capture, not the total.
-    args.out.parent.mkdir(parents=True, exist_ok=True)
+    (args.out_dir or args.out.parent).mkdir(parents=True, exist_ok=True)
     total = 0
     for t in args.traces:
-        if not (t / "switch.csv").exists():
-            print(f"skipping {t}: no switch.csv", file=sys.stderr)
+        if not (has_trace(t) or has_trace(t / "procwatch")):
+            print(f"skipping {t}: no procwatch capture", file=sys.stderr)
             continue
         df = process_trace(t, cap, CAP_NS)
         print(f"{t}: {len(df):,} wakeups from {df.pid.nunique():,} threads "
               f"({df.is_new.mean():.1%} new), median burst {df.burst_ns.median() / 1e3:.1f} us, "
               f"in request range {df.burst_ns.between(REQ_MIN_NS, REQ_MAX_NS).mean():.1%}, "
               f">= 12 ms {(df.burst_ns >= REQ_MAX_NS).mean():.1%}")
-        df.to_csv(args.out, mode="w" if total == 0 else "a", header=total == 0, index=False)
+        if args.out_dir:
+            df.to_csv(args.out_dir / f"{df.trace.iloc[0] if len(df) else t.name}.csv", index=False)
+        else:
+            df.to_csv(args.out, mode="w" if total == 0 else "a", header=total == 0, index=False)
         total += len(df)
         del df
     if total == 0:
         print("no usable traces", file=sys.stderr)
         return 1
-    print(f"wrote {total:,} wakeups -> {args.out}")
+    print(f"wrote {total:,} wakeups -> {args.out_dir or args.out}")
     return 0
 
 

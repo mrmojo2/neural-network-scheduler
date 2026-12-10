@@ -4,3 +4,6 @@ ml/.venv/
 procwatch/traces/
 runs/*/capture/*.csv
 runs/*/**/*.csv.gz
+work/
+runs/**/procwatch/*.csv
+runs/**/*.csv.zst

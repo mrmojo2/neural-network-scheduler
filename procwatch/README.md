@@ -41,6 +41,25 @@ regenerate it after a kernel upgrade.
 
 ---
 
+## Collecting the dataset
+
+`collect.py` records the dataset of `experiments/00-dataset.md`: six workload
+families, a stress-ng background at three load levels, five shuffled blocks.
+
+```bash
+./collect_prep.sh                          # once, as your user: work/ (binutils tree, video, fio file)
+sudo python3 collect.py --pilot            # each family alone
+sudo python3 collect.py --block 1          # ... to --block 5
+sudo python3 collect.py --desktop 300      # you use the desktop (test only)
+```
+
+Each capture is checked against the machine profile and waits for the
+temperature gate (`tools/machine.py`), and goes to `runs/dataset-v1/<id>/`:
+`config.json` (everything about it, the PID of every process started, and
+accepted / rejected with the reasons), `system.json`, `logs/`, and
+`procwatch/` (the CSVs, compressed with zstd: not in git). Running a block
+again skips its accepted captures and re-captures rejected ones.
+
 ## Output
 
 ```
