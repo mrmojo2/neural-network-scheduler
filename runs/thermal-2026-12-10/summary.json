@@ -1,0 +1,19 @@
+{
+ "idle_median_c": 37.0,
+ "idle_range_c": [
+  36.0,
+  39.0
+ ],
+ "load_peak_c": 61.0,
+ "load_last60_median_c": 59.0,
+ "cool_settled_c": 35.0,
+ "within_1C_of_idle_s": 156,
+ "within_2C_of_idle_s": 112,
+ "within_3C_of_idle_s": 83,
+ "within_5C_of_idle_s": 45,
+ "check_failures": [],
+ "governor": [
+  "performance"
+ ],
+ "no_turbo": "1"
+}

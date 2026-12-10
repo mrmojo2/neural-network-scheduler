@@ -9,7 +9,7 @@
  "smt": "on",
  "sched_ext": "disabled",
  "max_busy_pct": 10,
- "temp_gate_c": 45,
- "temp_gate_c_note": "PROVISIONAL: to be calibrated from a cooldown measurement with turbo off",
+ "temp_gate_c": 40,
+ "temp_gate_c_note": "idle median 37 C (range 36-39) + 3 C; after 3 min of full load the package is back to 40 C in ~85 s. Measured in runs/thermal-2026-12-10 (turbo off, no throttling).",
  "temp_gate_timeout_s": 900
 }
