@@ -1,0 +1,333 @@
+{
+ "capture_wakeups": 356188,
+ "module_predictions": 356188,
+ "matched": 356188,
+ "matched_share": 1.0,
+ "inputs": {
+  "log2_nr_running": {
+   "within": 0.9928520893460757,
+   "max_abs_diff": 1.5859375,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111588,
+     "comm": "QDBusConnection",
+     "event_ts": 26208320784224,
+     "log2_nr_running": 0.0,
+     "q_log2_nr_running": 1.0
+    },
+    {
+     "pid": 111587,
+     "comm": "baloo_file_extr",
+     "event_ts": 26208321121792,
+     "log2_nr_running": 1.5849624872207642,
+     "q_log2_nr_running": 1.0
+    },
+    {
+     "pid": 111593,
+     "comm": "periodic",
+     "event_ts": 26208703511491,
+     "log2_nr_running": 1.5849624872207642,
+     "q_log2_nr_running": 1.0
+    }
+   ]
+  },
+  "log2_sleep": {
+   "within": 0.09316428402978202,
+   "max_abs_diff": 6.106049537658691,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111588,
+     "comm": "QDBusConnection",
+     "event_ts": 26208319099154,
+     "log2_sleep": 16.41727638244629,
+     "q_log2_sleep": 16.3359375
+    },
+    {
+     "pid": 111588,
+     "comm": "QDBusConnection",
+     "event_ts": 26208319675040,
+     "log2_sleep": 14.449922561645508,
+     "q_log2_sleep": 13.7890625
+    },
+    {
+     "pid": 111587,
+     "comm": "baloo_file_extr",
+     "event_ts": 26208319845302,
+     "log2_sleep": 17.280553817749023,
+     "q_log2_sleep": 17.2421875
+    }
+   ]
+  },
+  "has_sleep": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "is_new": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "has_waker": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "waker_same_tgid": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "waker_idle": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "log2_weight": {
+   "within": 1.0,
+   "max_abs_diff": 0.0006406307220458984,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "is_batch": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "is_idle_policy": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "has_hist": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "log2_hist_n": {
+   "within": 1.0,
+   "max_abs_diff": 0.0073108673095703125,
+   "tolerance": 0.03,
+   "examples": []
+  },
+  "log2_prev1": {
+   "within": 0.9999466573831797,
+   "max_abs_diff": 2.2304582595825195,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26210107645993,
+     "log2_prev1": 15.439311027526855,
+     "q_log2_prev1": 15.6953125
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26215611628062,
+     "log2_prev1": 14.457637786865234,
+     "q_log2_prev1": 14.19140625
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26232225096166,
+     "log2_prev1": 15.055367469787598,
+     "q_log2_prev1": 14.9375
+    }
+   ]
+  },
+  "log2_prev2": {
+   "within": 0.9999466573831797,
+   "max_abs_diff": 2.2304582595825195,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26210107782855,
+     "log2_prev2": 15.439311027526855,
+     "q_log2_prev2": 15.6953125
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26215611736675,
+     "log2_prev2": 14.457637786865234,
+     "q_log2_prev2": 14.19140625
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26232225250322,
+     "log2_prev2": 15.055367469787598,
+     "q_log2_prev2": 14.9375
+    }
+   ]
+  },
+  "log2_prev3": {
+   "within": 0.9999466573831797,
+   "max_abs_diff": 2.2304582595825195,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26210107903786,
+     "log2_prev3": 15.439311027526855,
+     "q_log2_prev3": 15.6953125
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26215611863718,
+     "log2_prev3": 14.457637786865234,
+     "q_log2_prev3": 14.19140625
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26232225366744,
+     "log2_prev3": 15.055367469787598,
+     "q_log2_prev3": 14.9375
+    }
+   ]
+  },
+  "log2_ewma_fast": {
+   "within": 0.9999635024200703,
+   "max_abs_diff": 1.4732122421264648,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26210107645993,
+     "log2_ewma_fast": 15.008853912353516,
+     "q_log2_ewma_fast": 15.18359375
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26215611628062,
+     "log2_ewma_fast": 14.519092559814453,
+     "q_log2_ewma_fast": 14.3828125
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26232276805131,
+     "log2_ewma_fast": 14.698898315429688,
+     "q_log2_ewma_fast": 14.53515625
+    }
+   ]
+  },
+  "log2_ewma_slow": {
+   "within": 0.9999775399508125,
+   "max_abs_diff": 0.4341163635253906,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26233627527384,
+     "log2_ewma_slow": 14.05416488647461,
+     "q_log2_ewma_slow": 14.48828125
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26233627642423,
+     "log2_ewma_slow": 14.01115894317627,
+     "q_log2_ewma_slow": 14.40625
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26233627745981,
+     "log2_ewma_slow": 13.971515655517578,
+     "q_log2_ewma_slow": 14.33203125
+    }
+   ]
+  },
+  "log2_ewma_absdev": {
+   "within": 0.9999522723954766,
+   "max_abs_diff": 1.3837461471557617,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26233627527384,
+     "log2_ewma_absdev": 11.954655647277832,
+     "q_log2_ewma_absdev": 13.140625
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26233627642423,
+     "log2_ewma_absdev": 11.955952644348145,
+     "q_log2_ewma_absdev": 13.16015625
+    },
+    {
+     "pid": 111625,
+     "comm": "fio",
+     "event_ts": 26233627745981,
+     "log2_ewma_absdev": 11.938065528869629,
+     "q_log2_ewma_absdev": 13.15625
+    }
+   ]
+  },
+  "ewma_preempted": {
+   "within": 1.0,
+   "max_abs_diff": 0.003954946994781494,
+   "tolerance": 0.02,
+   "examples": []
+  },
+  "log2_ewma_sleep": {
+   "within": 0.10464979168304378,
+   "max_abs_diff": 4.418664932250977,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 111588,
+     "comm": "QDBusConnection",
+     "event_ts": 26208319675040,
+     "log2_ewma_sleep": 16.41727638244629,
+     "q_log2_ewma_sleep": 16.3359375
+    },
+    {
+     "pid": 111588,
+     "comm": "QDBusConnection",
+     "event_ts": 26208319913697,
+     "log2_ewma_sleep": 16.27639389038086,
+     "q_log2_ewma_sleep": 16.1796875
+    },
+    {
+     "pid": 111588,
+     "comm": "QDBusConnection",
+     "event_ts": 26208320309808,
+     "log2_ewma_sleep": 16.198894500732422,
+     "q_log2_ewma_sleep": 16.0859375
+    }
+   ]
+  },
+  "prev_block_io": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  }
+ },
+ "pass": false
+}

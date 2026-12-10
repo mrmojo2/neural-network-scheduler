@@ -1,0 +1,79 @@
+{
+ "id": "pilot-periodic-r2",
+ "dataset": "dataset-v1-pilot",
+ "family": "periodic",
+ "level": null,
+ "stress_workers": 0,
+ "seed": 105695641,
+ "duration_s": 90,
+ "block": null,
+ "role": "pilot",
+ "params": {
+  "periodic_threads": 4,
+  "periodic_util": 1.5,
+  "schbench_message_threads": 2,
+  "schbench_workers": 2,
+  "schbench_rps": 10000,
+  "make_jobs": 2,
+  "messaging_groups": 1,
+  "messaging_loops": 20,
+  "pipe_loops": 20000,
+  "messaging_pause_s": 0.1,
+  "fio_jobs": 4,
+  "aquarium_fish": 1000
+ },
+ "versions": {
+  "stress-ng": "stress-ng, version 0.22.02 (gcc 16.2.1, x86_64 Linux 7.3.5-arch1-1)",
+  "perf": "perf version 7.3.4-1",
+  "fio": "fio-3.43",
+  "mpv": "mpv v0.42.0 Copyright \u00a9 2000-2026 mpv/MPlayer/mplayer2 projects",
+  "chromium": "Chromium 158.0.8127.36 Arch Linux",
+  "schbench": "/usr/bin/schbench",
+  "gcc": "gcc (GCC) 16.2.1 20260810"
+ },
+ "binutils_src_sha256": "36cc4af7adf6598cfbe0863505338c2ae3fa533afc5b6e6d2508aa810b64ed5c",
+ "started": "2026-12-10T22:33:44",
+ "status": "accepted",
+ "foreground": [
+  {
+   "name": "periodic",
+   "pid": 93675,
+   "cmd": [
+    "/home/mrmojo/ml-sched-v2/benchmark/workloads/bin/periodic",
+    "-t",
+    "4",
+    "-u",
+    "1.5",
+    "-d",
+    "100",
+    "-s",
+    "105695641"
+   ],
+   "cwd": null
+  },
+  {
+   "name": "mpv",
+   "pid": 93680,
+   "cmd": [
+    "mpv",
+    "--no-config",
+    "--really-quiet",
+    "--vo=null",
+    "--ao=null",
+    "--hwdec=no",
+    "--loop-file=inf",
+    "/home/mrmojo/ml-sched-v2/work/testsrc2-1080p30.mkv"
+   ],
+   "cwd": null
+  }
+ ],
+ "background": [],
+ "ended": "2026-12-10T22:35:29",
+ "procwatch": {
+  "duration_s": "105.188",
+  "events_switch": "401114",
+  "events_waking": "200417",
+  "events_wakeup": "200480"
+ },
+ "reasons": []
+}

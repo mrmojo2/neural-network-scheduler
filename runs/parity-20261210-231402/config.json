@@ -1,0 +1,74 @@
+{
+ "id": "parity-20261210-231402",
+ "kind": "parity-check",
+ "seconds": 30,
+ "model": "parity-untrained",
+ "workload": [
+  {
+   "name": "periodic",
+   "cmd": [
+    "/home/mrmojo/ml-sched-v2/benchmark/workloads/bin/periodic",
+    "-t",
+    "4",
+    "-u",
+    "1.0",
+    "-d",
+    "35",
+    "-s",
+    "1"
+   ]
+  },
+  {
+   "name": "schbench",
+   "cmd": [
+    "schbench",
+    "-m",
+    "1",
+    "-t",
+    "2",
+    "-R",
+    "2000",
+    "-r",
+    "35"
+   ]
+  },
+  {
+   "name": "fio",
+   "cmd": [
+    "fio",
+    "--name=parity",
+    "--filename=/home/mrmojo/ml-sched-v2/work/fio.dat",
+    "--rw=randread",
+    "--bs=4k",
+    "--direct=1",
+    "--ioengine=psync",
+    "--numjobs=1",
+    "--time_based",
+    "--runtime=35",
+    "--output=/dev/null"
+   ]
+  },
+  {
+   "name": "stress-ng",
+   "cmd": [
+    "stress-ng",
+    "--cpu",
+    "6",
+    "-q",
+    "--timeout",
+    "35s"
+   ]
+  },
+  {
+   "name": "forks",
+   "cmd": [
+    "bash",
+    "-c",
+    "end=$((SECONDS+35)); while ((SECONDS<end)); do /bin/true; ls / >/dev/null; sleep 0.05; done"
+   ]
+  }
+ ],
+ "started": "2026-12-10T23:14:04",
+ "tracefs_overrun": 0,
+ "ended": "2026-12-10T23:15:14"
+}
