@@ -106,6 +106,7 @@ struct bn_task {
 	u64 run_start, elapsed, last_stop;
 	u32 n_requeue;
 	bool in_burst, is_new, waker_seen, waker_same_tgid, waker_idle;
+	bool partial;		/* burst already running when first seen: not in the history */
 	/* history of completed bursts */
 	u32 hist_n, prev_block_io, has_absdev, has_ewma_sleep, ewma_preempted;
 	u64 prev_ns[3], ewma_fast, ewma_slow, ewma_absdev, ewma_sleep;
@@ -259,6 +260,10 @@ static void end_burst(struct bn_task *t, unsigned int state)
 	u32 pre = t->n_requeue > 0 ? EWMA_PREEMPTED_ONE : 0;
 
 	t->in_burst = false;
+	if (t->partial) {	/* its length is unknown (features.py drops it too) */
+		t->partial = false;
+		return;
+	}
 	if (t->hist_n == 0) {
 		t->ewma_fast = b;
 		t->ewma_slow = b;
@@ -311,6 +316,11 @@ static void wake(struct task_struct *p, bool is_new)
 	has_sleep = t->last_stop != 0;
 	sleep_ns = has_sleep && now > t->last_stop ? now - t->last_stop : 0;
 	features(p, t, has_sleep, sleep_ns, x);
+	/* The sleep EWMA covers earlier wakeups only: update it after the inputs. */
+	if (has_sleep) {
+		t->ewma_sleep = t->has_ewma_sleep ? ewma(t->ewma_sleep, sleep_ns, 3) : sleep_ns;
+		t->has_ewma_sleep = 1;
+	}
 	raw_spin_unlock_irqrestore(&bucket_lock[b], flags);
 
 	ns = predict_ns(x);
@@ -390,8 +400,10 @@ static void probe_switch(void *data, bool preempt, struct task_struct *prev,
 		raw_spin_lock_irqsave(&bucket_lock[b], flags);
 		t = find_task(next, true);
 		if (t) {
-			if (!t->in_burst)	/* running already when the module loaded */
+			if (!t->in_burst) {	/* running already when the module loaded */
 				start_burst(t, now);
+				t->partial = true;
+			}
 			t->run_start = now;
 			if (t->pending_ns) {	/* the running entity: not in the rbtree */
 				write_request(next, t->pending_ns);

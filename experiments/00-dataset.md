@@ -92,6 +92,20 @@ So the model has **21 inputs** (1–3 dropped).
    (pid, time, the 21 values), so the module's inputs can be compared with the
    data's (parity check, in the pilot).
 
+Found while making these changes, and fixed (2026-12-10):
+* **burstnet.c ended a burst when a task was preempted while setting itself
+  to sleep.** A preempted task stays queued; features.py was right. Fixed in
+  the module.
+* **burstnet.c never updated `ewma_sleep`**: the input was always 0 in the
+  kernel. Now updated at every wakeup, after the inputs are computed (earlier
+  sleeps only, as features.py).
+* **A burst already running when the module loads** was counted in the task's
+  history, with an unknown length; features.py drops it. The module now skips
+  it too.
+* **The waker of a new task**: the module counts its parent (`current` at
+  `sched_wakeup_new`). features.py had "no waker"; it now takes the task
+  running on that CPU at that moment, from the switch timeline.
+
 ## Design
 
 **6 families × 3 load levels × 5 repetitions = 90 training captures of 90 s**,

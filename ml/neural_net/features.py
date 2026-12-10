@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
-"""Turn raw procwatch captures into a per-enqueue training dataset.
+"""Turn raw procwatch captures into a per-wakeup training dataset.
 
 Usage:
-    python features.py TRACE_DIR [TRACE_DIR ...] -o data/enqueues.csv
+    python features.py TRACE_DIR [TRACE_DIR ...] -o data/wakeups.csv
 
-A sched_ext scheduler assigns a time slice every time a task is enqueued:
-  * wakeup:  the task was blocked and has just become runnable
-  * requeue: the task was switched out while still runnable (preempted) and
-             goes back on the queue
-Each output row is one such enqueue, i.e. one run of a task on a CPU. The
-target is the task's REMAINING burst at that point: the time it will still run
-before it next blocks voluntarily, summed across further preemptions and
-capped at common.CAP_NS. Features use only information available at the
-enqueue.
+One row per wakeup of a task the module handles (user thread, fair policy):
+the point where scheds/burstnet_kmod predicts and sets the task's EEVDF
+request. The target is the CPU burst that starts there, clamped to the
+module's request range. Every input is derived as the module computes it
+(burstnet.c), at the same event:
+  * an ordinary wakeup: at sched_waking (waker = the task running there,
+    nr_running of the CPU the task last ran on, read live);
+  * a new task: at sched_wakeup_new (waker = its parent, the task running on
+    that CPU; nr_running of the chosen CPU, after the enqueue).
 
 Pipeline:
   1. per-CPU timeline   -> length of every run (switch-in to switch-out)
   2. per-task sequence  -> runs grouped into bursts, split where the task blocks
-  3. bursts             -> the wakeup that started each, sleep time, waker
+  3. bursts             -> the event the module predicts at (waking / wakeup_new)
   4. bursts             -> per-task history of earlier bursts (EWMAs etc.)
-  5. runs               -> per-enqueue features and remaining-burst target
+  5. bursts with an event -> one row each: inputs and target
 
-Censoring: a CPU-bound task may still be running when the capture ends, so its
-last burst never ends in the data. Its runs are kept only if at least CAP_NS
-of running was observed after them (then the capped target is known exactly);
-the others are dropped.
+Unfinished bursts (experiments/00-dataset.md):
+  * running when the capture started: dropped, and not counted in any history
+    (the module does the same for tasks running when it is loaded);
+  * still running when the capture ended: kept only if at least CAP_NS of CPU
+    time was observed (the clamped target is then exact), dropped otherwise.
 """
 from __future__ import annotations
 
@@ -35,23 +36,30 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import (CAP_NS, FAIR_POLICIES, FEATURES, SCHED_BATCH, SCHED_IDLE,
-                    TARGET, TASK_DEAD, TASK_NOLOAD, TASK_UNINTERRUPTIBLE,
-                    prio_to_weight)
+from common import (CAP_NS, FAIR_POLICIES, FEATURES, REQ_MAX_NS, REQ_MIN_NS,
+                    SCHED_BATCH, SCHED_IDLE, TARGET, TASK_DEAD, TASK_NOLOAD,
+                    TASK_UNINTERRUPTIBLE, prio_to_weight)
 
 ALPHA_FAST = 1 / 2
 ALPHA_SLOW = 1 / 8
-WAKER_MATCH_NS = 50_000_000   # a sched_waking must precede its sched_wakeup by < 50 ms
 
 # Only the columns used, with compact dtypes: a 20M-row capture otherwise needs
 # many GB of RAM (task names as Python strings are the worst part).
 SWITCH_DTYPES = {
     "ts_ns": "int64", "cpu": "int16", "prev_pid": "int32", "prev_tgid": "int32",
     "prev_comm": "category", "prev_prio": "int16", "prev_policy": "int8",
-    "prev_state": "int32", "preempt": "int8", "next_pid": "int32", "nr_running": "int32",
+    "prev_state": "int32", "preempt": "int8", "next_pid": "int32", "next_tgid": "int32",
 }
-WAKEUP_DTYPES = {"ts_ns": "int64", "pid": "int32", "target_cpu": "int16", "is_new": "int8"}
-WAKING_DTYPES = {"ts_ns": "int64", "pid": "int32", "waker_pid": "int32", "waker_tgid": "int32"}
+WAKING_DTYPES = {
+    "ts_ns": "int64", "pid": "int32", "waker_pid": "int32", "waker_tgid": "int32",
+    "nr_running": "int32", "static_prio": "int16", "policy": "int8", "kthread": "int8",
+}
+WAKEUP_DTYPES = {
+    "ts_ns": "int64", "cpu": "int16", "pid": "int32", "policy": "int8", "is_new": "int8",
+    "nr_running": "int32", "static_prio": "int16", "kthread": "int8",
+}
+EVENT_COLS = ["event_ts", "nr_running", "static_prio", "policy", "kthread",
+              "waker_pid", "waker_tgid", "is_new"]
 
 
 def log2p(x) -> np.ndarray:
@@ -90,13 +98,12 @@ def build_runs(sw: pd.DataFrame) -> pd.DataFrame:
         "prev_pid": "pid", "prev_tgid": "tgid", "prev_comm": "comm",
         "prev_prio": "prio", "prev_policy": "policy", "prev_state": "state",
     })[["ts_ns", "cpu", "pid", "tgid", "comm", "prio", "policy", "state",
-        "preempt", "nr_running", "run_ns"]]
+        "preempt", "run_ns"]]
     runs = runs.sort_values(["pid", "ts_ns"], kind="stable").reset_index(drop=True)
 
-    # The burst ends when the task really blocks. A preempted task stays
-    # runnable even if it had already set a sleep state. (The kernel's
-    # `preempt` flag alone is not enough: a slice expiring on return to user
-    # space shows preempt=0, state=0, i.e. still runnable.)
+    # The burst ends when the task really blocks: a voluntary switch-out with a
+    # non-running state. A preempted task stays queued even if it had already
+    # set a sleep state (as __schedule() and burstnet.c).
     runs["ends"] = (runs.preempt == 0) & (runs.state != 0)
     dead = runs.ends & ((runs.state & TASK_DEAD) != 0)
 
@@ -116,8 +123,7 @@ def build_bursts(runs: pd.DataFrame) -> pd.DataFrame:
     agg = runs.groupby(["pid", "life", "burst"], sort=False).agg(
         tgid=("tgid", "last"),
         comm=("comm", "last"),
-        prio=("prio", "last"),
-        policy=("policy", "last"),
+        cpu=("cpu", "first"),
         start_ts=("start_ts", "first"),
         end_ts=("ts_ns", "last"),
         burst_ns=("run_ns", "sum"),
@@ -126,72 +132,86 @@ def build_bursts(runs: pd.DataFrame) -> pd.DataFrame:
         end_state=("state", "last"),
         ended=("ends", "last"),
     ).reset_index()
-    # A burst with an unmeasured run started before the capture: its elapsed
-    # time is unknown. That only happens at the very start, so drop them.
+    # A burst with an unmeasured run was already running when the capture
+    # started: its length is unknown. Only at the very start, so drop it.
     agg = agg[agg.n_unmeasured == 0].drop(columns="n_unmeasured")
     agg["start_ts"] = agg.start_ts.astype("int64")
     return agg.sort_values(["pid", "life", "start_ts"], kind="stable").reset_index(drop=True)
 
 
 # ---------------------------------------------------------------------------
-# 3: wakeup context of each burst
+# 3: the event the module predicts at
 # ---------------------------------------------------------------------------
 
-def attach_wakeups(b: pd.DataFrame, wakeup: pd.DataFrame, waking: pd.DataFrame,
-                   sw: pd.DataFrame) -> pd.DataFrame:
+def attach_events(b: pd.DataFrame, waking: pd.DataFrame, wakeup: pd.DataFrame,
+                  sw: pd.DataFrame) -> pd.DataFrame:
+    """For each burst, the event where the module predicts for it.
+
+    Ordinary wakeup: the first sched_waking of the pid after its previous
+    burst ended (the module ignores wakings while a burst is in progress), and
+    no later than the burst's first run. New task: its sched_wakeup_new.
+    Bursts with neither (e.g. a lost event) get no row, but still count in
+    the task's history, as in the module.
+    """
     key = ["pid", "life"]
     b["prev_end_ts"] = b.groupby(key, sort=False).end_ts.shift(1)
+    b["_lb"] = b.prev_end_ts.fillna(-1).astype("int64")
 
-    # The wakeup that started this burst: the last sched_wakeup of the pid
-    # before the burst began, and after its previous burst ended.
-    b = b.sort_values("start_ts", kind="stable")
-    w = wakeup[["ts_ns", "pid", "target_cpu", "is_new"]].rename(columns={"ts_ns": "wake_ts"})
-    w = w.sort_values("wake_ts", kind="stable")
-    b = pd.merge_asof(b, w, left_on="start_ts", right_on="wake_ts", by="pid",
-                      direction="backward")
-    stale = b.prev_end_ts.notna() & (b.wake_ts <= b.prev_end_ts)
-    b.loc[stale, ["wake_ts", "target_cpu", "is_new"]] = np.nan
+    wk = waking.rename(columns={"ts_ns": "event_ts"}).sort_values("event_ts", kind="stable")
+    b = pd.merge_asof(b.sort_values("_lb", kind="stable"), wk, left_on="_lb",
+                      right_on="event_ts", by="pid", direction="forward",
+                      allow_exact_matches=False)
+    late = b.event_ts > b.start_ts
+    b.loc[late, wk.columns.drop("pid")] = np.nan
+    b["is_new"] = 0.0
 
-    # A burst without a matching wakeup began before the capture (we only see
-    # its tail), so its elapsed time is unknown. Drop it.
-    b = b[b.wake_ts.notna()].copy()
-    b["wake_ts"] = b.wake_ts.astype("int64")
+    # New tasks: sched_wakeup_new before the first burst of a life. Its waker
+    # is `current` there: the parent, i.e. the task last switched in on the
+    # CPU the event fired on.
+    new = wakeup[wakeup.is_new == 1].rename(columns={"ts_ns": "new_ts"})
+    cur = sw[["ts_ns", "cpu", "next_pid", "next_tgid"]].sort_values("ts_ns", kind="stable")
+    new = pd.merge_asof(new.sort_values("new_ts", kind="stable"), cur, left_on="new_ts",
+                        right_on="ts_ns", by="cpu", direction="backward")
+    new = new.rename(columns={"next_pid": "new_waker_pid", "next_tgid": "new_waker_tgid",
+                              "nr_running": "new_nr_running", "static_prio": "new_static_prio",
+                              "policy": "new_policy", "kthread": "new_kthread"})
+    new = new[["new_ts", "pid", "new_waker_pid", "new_waker_tgid", "new_nr_running",
+               "new_static_prio", "new_policy", "new_kthread"]]
+    b = pd.merge_asof(b.sort_values("start_ts", kind="stable"), new, left_on="start_ts",
+                      right_on="new_ts", by="pid", direction="backward")
+    is_new = b.new_ts.notna() & b.prev_end_ts.isna() & (b.new_ts <= b.start_ts)
+    # A waking after the wakeup_new would belong to a later burst: the new
+    # task's first prediction is at wakeup_new.
+    for c in ["nr_running", "static_prio", "policy", "kthread"]:
+        b.loc[is_new, c] = b.loc[is_new, f"new_{c}"]
+    b.loc[is_new, "event_ts"] = b.loc[is_new, "new_ts"]
+    b.loc[is_new, "waker_pid"] = b.loc[is_new, "new_waker_pid"]
+    b.loc[is_new, "waker_tgid"] = b.loc[is_new, "new_waker_tgid"]
+    b.loc[is_new, "is_new"] = 1.0
+    b = b.drop(columns=[c for c in b.columns if c.startswith("new_")] + ["_lb"])
 
-    # Who woke it: the sched_waking shortly before the sched_wakeup.
-    wk = waking[["ts_ns", "pid", "waker_pid", "waker_tgid"]] \
-        .rename(columns={"ts_ns": "waking_ts"}).sort_values("waking_ts", kind="stable")
-    b = pd.merge_asof(b.sort_values("wake_ts", kind="stable"), wk,
-                      left_on="wake_ts", right_on="waking_ts", by="pid",
-                      direction="backward", tolerance=WAKER_MATCH_NS)
-
-    # Runnable tasks on the target CPU, from that CPU's most recent switch.
-    rq = sw[["ts_ns", "cpu", "nr_running"]].rename(
-        columns={"ts_ns": "rq_ts", "cpu": "rq_cpu", "nr_running": "wake_nr_running"}) \
-        .astype("int64").sort_values("rq_ts", kind="stable")
-    b["rq_cpu"] = b.target_cpu.astype("int64")
-    b = pd.merge_asof(b, rq, left_on="wake_ts", right_on="rq_ts", by="rq_cpu",
-                      direction="backward")
-
-    b["sleep_ns"] = b.wake_ts - b.prev_end_ts
+    # Module: has_sleep = it has seen the task switch out before.
+    b["sleep_ns"] = b.event_ts - b.prev_end_ts
     return b.sort_values(key + ["start_ts"], kind="stable").reset_index(drop=True)
 
 
 # ---------------------------------------------------------------------------
-# 4: per-task history (burst level)
+# 4: history (over every measured burst) and the inputs of each wakeup
 # ---------------------------------------------------------------------------
 
 def _ewm(s: pd.Series, groups, alpha: float) -> pd.Series:
-    """Per-group EWMA initialised with the first value (as a BPF scheduler would)."""
+    """Per-group EWMA initialised with the first value (as the module)."""
     return s.groupby(groups, sort=False).transform(
         lambda x: x.ewm(alpha=alpha, adjust=False, ignore_na=True).mean())
 
 
 def burst_features(b: pd.DataFrame) -> pd.DataFrame:
-    """Features of the wakeup and of the task's earlier bursts.
+    """The inputs of each burst's wakeup.
 
-    History only ever uses completed bursts: a burst's own row is shifted out,
-    and the only uncompleted burst of a task is its last one, which no later
-    burst can see.
+    History uses only completed earlier bursts: a burst's own values are
+    shifted out. The EWMA of sleeps uses the sleeps of earlier wakeups only
+    (this wakeup's sleep is its own input), updated only at wakeups the module
+    predicted at.
     """
     groups = [b.pid, b.life]
     before = lambda s: s.groupby(groups, sort=False).shift(1)
@@ -207,13 +227,15 @@ def burst_features(b: pd.DataFrame) -> pd.DataFrame:
     hist_n = b.groupby(groups, sort=False).cumcount()
 
     f = pd.DataFrame(index=b.index)
+    f["log2_nr_running"] = log2p(b.nr_running)
     f["log2_sleep"] = log2p(b.sleep_ns)
     f["has_sleep"] = b.sleep_ns.notna().astype(int)
     f["is_new"] = b.is_new.fillna(0).astype(int)
-    f["has_waker"] = b.waker_pid.notna().astype(int)
+    f["has_waker"] = b.event_ts.notna().astype(int)     # the module always knows `current`
     f["waker_same_tgid"] = (b.waker_tgid == b.tgid).astype(int)
     f["waker_idle"] = (b.waker_pid == 0).astype(int)
-    f["log2_weight"] = np.log2(b.prio.map(prio_to_weight).astype(float))
+    f["log2_weight"] = np.log2(b.static_prio.fillna(120).astype(int).map(prio_to_weight)
+                               .astype(float))
     f["is_batch"] = (b.policy == SCHED_BATCH).astype(int)
     f["is_idle_policy"] = (b.policy == SCHED_IDLE).astype(int)
     f["has_hist"] = (hist_n > 0).astype(int)
@@ -225,59 +247,28 @@ def burst_features(b: pd.DataFrame) -> pd.DataFrame:
     f["log2_ewma_slow"] = log2p(before(ewma_slow))
     f["log2_ewma_absdev"] = log2p(before(ewma_absdev))
     f["ewma_preempted"] = before(ewma_pre).fillna(0)
-    f["log2_ewma_sleep"] = log2p(before(ewma_sleep))
+    f["log2_ewma_sleep"] = log2p(before(ewma_sleep).groupby(groups, sort=False).ffill())
     f["prev_block_io"] = before(io.astype(float)).fillna(0).astype(int)
-    # float32 is plenty for model inputs and halves the memory of the
-    # per-enqueue table these columns are copied into.
-    # Raw columns that share a feature's name (is_new from the wakeup merge)
-    # are replaced by the feature, so the output has no duplicate columns.
+    assert list(f.columns) == FEATURES, "features out of step with common.FEATURES"
     b = b.drop(columns=[c for c in f.columns if c in b.columns])
     return pd.concat([b, f.astype("float32")], axis=1)
 
 
 # ---------------------------------------------------------------------------
-# 5: per-enqueue rows
+# 5: rows
 # ---------------------------------------------------------------------------
 
-BURST_COLS = [
-    "burst_ns", "ended", "wake_ts", "wake_nr_running", "sleep_ns",
-    *[f for f in FEATURES if f not in ("is_requeue", "log2_elapsed",
-                                        "log2_n_requeue", "log2_nr_running")],
-]
+def wakeup_rows(b: pd.DataFrame, cap_ns: int) -> pd.DataFrame:
+    """One row per burst the module predicts for, with its clamped target."""
+    r = b[b.event_ts.notna()].copy()
+    r["event_ts"] = r.event_ts.astype("int64")
+    r["wait_ns"] = r.start_ts - r.event_ts        # wakeup -> first run (analysis only)
 
-
-def enqueue_rows(runs: pd.DataFrame, b: pd.DataFrame, cap_ns: int) -> pd.DataFrame:
-    """One row per run, with what was known when the task was enqueued for it."""
-    key = ["pid", "life", "burst"]
-    r = runs.drop(columns=["ends", "start_ts", "unmeasured"], errors="ignore") \
-        .merge(b[key + BURST_COLS], on=key, how="inner")
-    r = r.sort_values(key + ["ts_ns"], kind="stable").reset_index(drop=True)
-
-    g = r.groupby(key, sort=False)
-    r["run_idx"] = g.cumcount()
-    r["elapsed_ns"] = g.run_ns.cumsum() - r.run_ns       # ran before this enqueue
-    r["remaining_ns"] = r.burst_ns - r.elapsed_ns          # this run + all later ones
-    r["is_requeue"] = (r.run_idx > 0).astype(int)
-
-    # Enqueue time and runqueue length: at the wakeup for the first run of a
-    # burst; at the previous switch-out (still runnable) for later runs.
-    prev_out_ts = g.ts_ns.shift(1)
-    prev_out_nr = g.nr_running.shift(1)
-    r["enqueue_ts"] = np.where(r.is_requeue == 1, prev_out_ts, r.wake_ts).astype("int64")
-    r["enq_nr_running"] = np.where(r.is_requeue == 1, prev_out_nr, r.wake_nr_running)
-    r["run_start_ts"] = (r.ts_ns - r.run_ns).astype("int64")
-    r["wait_ns"] = r.run_start_ts - r.enqueue_ts         # runqueue wait (analysis only)
-
-    # Censoring: in a burst that never ended in the capture, the remaining
-    # time is only a lower bound. Keep the run if that bound already reaches
-    # the cap (then the capped target is exact); drop it otherwise.
+    # Cut off by the end of the capture: the burst is at least burst_ns long.
     r["censored"] = (~r.ended.astype(bool)).astype(int)
-    r = r[(r.censored == 0) | (r.remaining_ns >= cap_ns)].copy()
+    r = r[(r.censored == 0) | (r.burst_ns >= cap_ns)].copy()
 
-    r["log2_elapsed"] = log2p(r.elapsed_ns).astype("float32")
-    r["log2_n_requeue"] = np.log2(1 + r.run_idx).astype("float32")
-    r["log2_nr_running"] = log2p(r.enq_nr_running).astype("float32")
-    r[TARGET] = np.log2(r.remaining_ns.clip(lower=1, upper=cap_ns)).astype("float32")
+    r[TARGET] = np.log2(r.burst_ns.clip(lower=REQ_MIN_NS, upper=REQ_MAX_NS)).astype("float32")
     return r
 
 
@@ -299,9 +290,9 @@ def process_trace(trace: Path, max_switches: int | None, cap_ns: int) -> pd.Data
 
     runs = build_runs(sw)
     bursts = build_bursts(runs)
-    bursts = attach_wakeups(bursts, wakeup, waking, sw)
+    bursts = attach_events(bursts, waking, wakeup, sw)
     bursts = burst_features(bursts)
-    rows = enqueue_rows(runs, bursts, cap_ns)
+    rows = wakeup_rows(bursts, cap_ns)
     rows["comm"] = rows.comm.astype(str)
 
     # Process name: comm of the thread whose pid == tgid (thread names often
@@ -310,23 +301,25 @@ def process_trace(trace: Path, max_switches: int | None, cap_ns: int) -> pd.Data
         .drop_duplicates("prev_tgid", keep="last").set_index("prev_tgid").prev_comm.astype(str)
     rows["proc"] = rows.tgid.map(leaders).fillna(rows.comm)
 
-    # Drop procwatch itself and tasks not scheduled by the fair class.
+    # Only what the module handles: user threads with a fair policy, at the
+    # moment of the wakeup. And never procwatch itself.
     self_tgid = int(meta.get("procwatch_tgid", -1))
-    rows = rows[(rows.tgid != self_tgid) & rows.policy.isin(FAIR_POLICIES)].copy()
+    rows = rows[(rows.tgid != self_tgid) & (rows.kthread == 0)
+                & rows.policy.isin(FAIR_POLICIES)].copy()
 
     rows.insert(0, "trace", trace.name)
     rows.insert(1, "label", meta.get("label", "") or trace.name)
-    keep = ["trace", "label", "pid", "tgid", "comm", "proc", "cpu", "enqueue_ts",
-            "run_start_ts", "run_idx", "run_ns", "elapsed_ns", "remaining_ns",
-            "burst_ns", "censored", "wait_ns", "sleep_ns", *FEATURES, TARGET]
-    return rows[keep].sort_values("enqueue_ts", kind="stable").reset_index(drop=True)
+    keep = ["trace", "label", "pid", "tgid", "comm", "proc", "cpu", "event_ts",
+            "start_ts", "burst_ns", "n_runs", "censored", "wait_ns", "sleep_ns",
+            *FEATURES, TARGET]
+    return rows[keep].sort_values("event_ts", kind="stable").reset_index(drop=True)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("traces", nargs="+", type=Path, help="procwatch output directories")
-    ap.add_argument("-o", "--out", type=Path, default=Path("data/enqueues.csv"))
+    ap.add_argument("-o", "--out", type=Path, default=Path("data/wakeups.csv"))
     ap.add_argument("--max-switches", type=int, default=2_000_000,
                     help="use at most this many switch events per capture, from the "
                          "start (default 2M, ~3 GB RAM peak; 0 = no limit)")
@@ -342,18 +335,17 @@ def main() -> int:
             print(f"skipping {t}: no switch.csv", file=sys.stderr)
             continue
         df = process_trace(t, cap, CAP_NS)
-        print(f"{t}: {len(df):,} enqueues ({df.is_requeue.mean():.1%} requeues) from "
-              f"{df.pid.nunique():,} threads, median remaining "
-              f"{df.remaining_ns.median() / 1e3:.1f} us, "
-              f">=1ms {(df.remaining_ns >= 1_000_000).mean():.1%}, "
-              f"at cap {(df.remaining_ns >= CAP_NS).mean():.1%}")
+        print(f"{t}: {len(df):,} wakeups from {df.pid.nunique():,} threads "
+              f"({df.is_new.mean():.1%} new), median burst {df.burst_ns.median() / 1e3:.1f} us, "
+              f"in request range {df.burst_ns.between(REQ_MIN_NS, REQ_MAX_NS).mean():.1%}, "
+              f">= 12 ms {(df.burst_ns >= REQ_MAX_NS).mean():.1%}")
         df.to_csv(args.out, mode="w" if total == 0 else "a", header=total == 0, index=False)
         total += len(df)
         del df
     if total == 0:
         print("no usable traces", file=sys.stderr)
         return 1
-    print(f"wrote {total:,} enqueues -> {args.out}")
+    print(f"wrote {total:,} wakeups -> {args.out}")
     return 0
 
 

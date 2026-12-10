@@ -1,17 +1,14 @@
 """Definitions shared by features.py, train.py and the helper scripts.
 
-A prediction is made at every ENQUEUE, the points where a sched_ext scheduler
-assigns a time slice:
-  * wakeup:  the task was blocked and has just become runnable
-  * requeue: the task was switched out while still runnable (preempted / slice
-             expired) and is put back on the queue
-The target is the task's REMAINING burst: how much longer it will run before
-it next blocks voluntarily, capped at CAP_NS (anything longer just means
-"CPU-bound"). Every feature uses only information available at the enqueue.
+A prediction is made at every WAKEUP of a task, where scheds/burstnet_kmod
+predicts and sets the task's EEVDF request (experiments/00-dataset.md): at
+sched_waking, or at sched_wakeup_new for a new task. The target is the CPU
+burst starting there: the task's CPU time until it next blocks voluntarily,
+summed over preemptions. Only its value in [REQ_MIN_NS, REQ_MAX_NS] can change
+the request, so the target is clamped to that range.
 
-Features are designed to be cheap to maintain per task inside a BPF scheduler:
-EWMAs use alpha = 1/2 or 1/8 (a bit shift), and log2 can be approximated with
-an integer find-last-set. Any change here must be mirrored in the scheduler.
+Every input is computed exactly as the module computes it at that moment
+(burstnet.c, features()); any change here must be mirrored there.
 """
 from __future__ import annotations
 
@@ -53,23 +50,20 @@ def prio_to_weight(prio: int) -> int:
 
 # --- dataset schema ----------------------------------------------------------
 
-# Model inputs, in order. Missing history is encoded as 0 together with a
-# has_* flag, so the network can tell "no data" apart from a small value.
+# Model inputs, in order, as the module computes them at a wakeup. Missing
+# history is 0 together with a has_* flag, so the network can tell "no data"
+# apart from a small value.
 FEATURES: list[str] = [
-    # this enqueue
-    "is_requeue",        # 0 = wakeup, 1 = put back after being preempted
-    "log2_elapsed",      # log2(1 + ns already run in the current burst)
-    "log2_n_requeue",    # log2(1 + times preempted in the current burst)
-    "log2_nr_running",   # log2(1 + runnable tasks on the CPU it is queued on)
-    # the wakeup that started the current burst
-    "log2_sleep",        # log2(1 + ns slept before this wakeup)
+    "log2_nr_running",   # log2(1 + rq->nr_running of task_cpu(p) at sched_waking)
+    # this wakeup
+    "log2_sleep",        # log2(1 + ns since the task last switched out)
     "has_sleep",
     "is_new",            # first wakeup of a newly forked task
     "has_waker",
-    "waker_same_tgid",   # woken by a thread of the same process
+    "waker_same_tgid",   # woken by a thread of the same process (new task: by its parent's)
     "waker_idle",        # woken while the CPU was idle, i.e. from an interrupt
     # static task properties
-    "log2_weight",       # log2(load weight): nice level
+    "log2_weight",       # log2(load weight of static_prio): nice level
     "is_batch",
     "is_idle_policy",
     # history of this task's previous bursts
@@ -82,21 +76,27 @@ FEATURES: list[str] = [
     "log2_ewma_slow",    # log2(1 + EWMA burst, alpha 1/8)
     "log2_ewma_absdev",  # log2(1 + EWMA |burst - slow EWMA|, alpha 1/8): variability
     "ewma_preempted",    # EWMA of "burst was preempted at least once", alpha 1/8
-    "log2_ewma_sleep",   # log2(1 + EWMA sleep ns, alpha 1/8)
+    "log2_ewma_sleep",   # log2(1 + EWMA of earlier sleeps, alpha 1/8)
     "prev_block_io",     # previous burst ended in uninterruptible (I/O) sleep
 ]
 
-TARGET = "log2_remaining"  # log2(min(remaining burst ns, CAP_NS))
+TARGET = "log2_burst"  # log2(burst ns clamped to [REQ_MIN_NS, REQ_MAX_NS])
 
-# Remaining bursts are capped here. CPU-bound tasks may never block, so their
-# true remaining time is unbounded or unknown (cut off by the capture end).
-CAP_NS = 100_000_000       # 100 ms
+# The module's request range (burstnet.c min_us, max_us). A burst outside it
+# gets the same request as the nearest bound, so the target is clamped to it.
+REQ_MIN_NS = 250_000        # 0.25 ms
+REQ_MAX_NS = 12_000_000     # 12 ms
+# Bursts cut off by the end of a capture are kept only if at least this much
+# CPU time was observed: then the clamped target is exact.
+CAP_NS = REQ_MAX_NS
+# The kernel's default request on this machine: 0.7 ms * (1 + log2(8 CPUs)).
+DEFAULT_REQUEST_NS = 2_800_000
 
 
 # --- model --------------------------------------------------------------------
 
 class BurstNet(nn.Module):
-    """Small MLP: standardized features -> log2(remaining burst ns).
+    """Small MLP: standardized features -> log2(clamped burst ns).
 
     Kept small so it can later be ported to fixed-point arithmetic in BPF.
     Input standardization is part of the module, so a saved model takes raw
