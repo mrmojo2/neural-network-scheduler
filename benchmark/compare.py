@@ -26,7 +26,9 @@ def load(cfg: str, bench: str) -> list[dict[str, str]]:
     return list(csv.DictReader(path.open())) if path.exists() else []
 
 
-IGNORE_SYSTEM = {"time", "loadavg_at_start", "git_commit"}
+# Per-run snapshots and bookkeeping; the fixed state is everything else.
+IGNORE_SYSTEM = {"git_commit", "start", "end", "check", "throttled",
+                 "changed_during_run", "temp_gate_waited_s"}
 
 
 def check_comparable(cfgs: list[str]) -> None:
@@ -42,6 +44,14 @@ def check_comparable(cfgs: list[str]) -> None:
         diff = [k for k in keys if len({json.dumps(d.get(k), sort_keys=True) for d in docs.values()}) > 1]
         if fname == "system.json" and any(d.get("git_dirty") for d in docs.values()):
             print("WARNING: a run was made with uncommitted changes (git_dirty)")
+        if fname == "system.json":
+            for c, d in docs.items():
+                if d.get("check", {}).get("forced"):
+                    print(f"WARNING: {c} was run with --force: {'; '.join(d['check']['failures'])}")
+                if d.get("throttled"):
+                    print(f"WARNING: {c}: the CPU throttled during the run")
+                if d.get("changed_during_run"):
+                    print(f"WARNING: {c}: machine state changed during the run: {', '.join(d['changed_during_run'])}")
         if fname == "config.json" and len(diff) > 1:
             print(f"WARNING: runs differ in {len(diff)} settings: {', '.join(diff)}")
         elif fname == "system.json" and diff:

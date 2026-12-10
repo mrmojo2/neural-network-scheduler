@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Record one procwatch capture per workload, each with its own label.
 #
-# Usage: sudo ./capture_workloads.sh [-d SECONDS] [-o DIR] [workload ...]
+# Usage: sudo ./capture_workloads.sh [-d SECONDS] [-o DIR] [-f] [workload ...]
 #   -d SECONDS  length of each capture (default 60)
 #   -o DIR      parent directory for captures (default ./traces)
+#   -f          run even if the machine does not match tools/machine_profile.json
 #   workloads   subset to run (default: all). Available:
 #               idle cpu-oversub cpu-saturated matrix schbench messaging pipe mixed
 #               aquarium (not in the default set: WebGL Aquarium in Chromium with
@@ -17,11 +18,13 @@ set -euo pipefail
 
 DUR=60
 OUT=traces
-while getopts "d:o:h" opt; do
+FORCE=
+while getopts "d:o:fh" opt; do
 	case $opt in
 	d) DUR=$OPTARG ;;
 	o) OUT=$OPTARG ;;
-	*) sed -n '2,16p' "$0"; exit 1 ;;
+	f) FORCE=--force ;;   # run even if the machine does not match tools/machine_profile.json
+	*) sed -n '2,17p' "$0"; exit 1 ;;
 	esac
 done
 shift $((OPTIND - 1))
@@ -76,6 +79,8 @@ mkdir -p "$OUT"
 for w in "${WORKLOADS[@]}"; do
 	dir="$OUT/$w"
 	echo "=== $w: ${DUR}s -> $dir"
+	# check the machine profile, wait for the temperature gate, write $dir/system.json
+	python3 ../tools/machine.py begin "$dir" $FORCE >/dev/null
 	./bin/procwatch -o "$dir" -l "$w" &
 	pw=$!
 	sleep 1   # let procwatch attach before the workload starts
@@ -83,6 +88,7 @@ for w in "${WORKLOADS[@]}"; do
 	kill -INT "$pw"
 	wait "$pw"
 	pw=
+	python3 ../tools/machine.py end "$dir"
 	sleep 2   # let the machine settle between captures
 done
 

@@ -14,7 +14,7 @@ carried over: everything here is produced in this repository.
 | `ml/neural_net/` | dataset building (`features.py`) and training (`train.py`) for the burst predictor |
 | `scheds/burstnet_kmod/` | kernel module: runs a trained model inside the kernel and sets each task's EEVDF request |
 | `scheds/include`, `scheds/vmlinux` | sched_ext headers, for a BPF scheduler if one is needed |
-| `tools/` | `sched_request.py` (set a thread's EEVDF request), `capture.py` + `aq_server.py` (trace and aquarium frames on one clock), `runinfo.py` (record the machine state) |
+| `tools/` | `sched_request.py` (set a thread's EEVDF request), `capture.py` + `aq_server.py` (trace and aquarium frames on one clock), `machine.py` (fix, check and record the machine state) |
 | `experiments/` | one plan per experiment, written **before** it runs |
 | `runs/` | one folder per run: settings, machine state, results |
 
@@ -25,6 +25,23 @@ python -m venv ml/.venv && ml/.venv/bin/pip install -r requirements.txt
 make -C procwatch
 benchmark/aquarium/fetch.sh            # once, for the aquarium
 ```
+
+## Machine state
+
+Every run happens in one fixed machine state, `tools/machine_profile.json`:
+kernel 7.3.5-arch1-1 (pinned: `IgnorePkg = linux linux-headers` in
+`/etc/pacman.conf`), `performance` governor and EPP, **turbo off** (the
+i5-8250U otherwise drifts with temperature), SMT on, AC power, idle desktop.
+After each boot:
+
+```
+sudo python3 tools/machine.py set
+python3 tools/machine.py check
+```
+
+Every runner refuses to start if the machine does not match (`--force` runs
+anyway and records it), waits until the CPU package has cooled to the
+temperature gate, and records the start and end state in `system.json`.
 
 ## How experiments are run
 
@@ -39,7 +56,8 @@ things changed between runs. The rules here:
 3. **Every run is self-describing.** `runs/<id>/` holds:
    - `config.json`: every setting of the run (workload, load, features,
      model, request, number of repetitions...);
-   - `system.json`: kernel, CPU, governor, power, git commit (`tools/runinfo.py`);
+   - `system.json`: kernel build, CPU, governor, turbo, power, git commit,
+     and temperatures and throttling at the start and end (`tools/machine.py`);
    - the raw outputs and the computed results.
    A run whose `system.json` shows `git_dirty: true` is not used for a result.
 4. **Commit after every run.** A rerun never overwrites a committed run: it

@@ -160,6 +160,8 @@ def main():
     ap.add_argument("--load-pct", type=int, default=100, help="stress-ng --cpu-load")
     ap.add_argument("--port", type=int, default=8123)
     ap.add_argument("--hold", type=float, help="just run for this many seconds, measure nothing")
+    ap.add_argument("--force", action="store_true",
+                    help="run even if the machine does not match tools/machine_profile.json")
     args = ap.parse_args()
     if not (HERE / "site/aquarium/aquarium.html").exists():
         sys.exit("run aquarium/fetch.sh first")
@@ -174,10 +176,12 @@ def main():
     out = RESULTS / args.name
     (out / "aquarium_frames").mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(HERE.parent.parent / "tools"))
-    import runinfo
-    runinfo.write(out)
+    import machine
+    machine.begin(out, force=args.force)
     rows = []
     for run in range(1, args.runs + 1):
+        # every repetition starts from the same thermal state
+        gate_wait_s, temp_start_c = machine.temperature_gate()
         frames = out / "aquarium_frames" / f"run{run}.raw"
         frames.unlink(missing_ok=True)
         print(f"[{args.name}] aquarium run {run}/{args.runs} "
@@ -188,6 +192,7 @@ def main():
         (out / "aquarium_frames" / f"run{run}.txt").write_text("".join(f"{x:.3f}\n" for x in ft))
         rows.append({"run": run, "timestamp": datetime.now().isoformat(timespec="seconds"),
                      "fish": args.fish, "load_cpus": args.load_cpus, "load_pct": args.load_pct,
+                     "temp_start_c": temp_start_c, "gate_wait_s": gate_wait_s,
                      **{k: round(v, 3) for k, v in m.items()}})
         print("   " + "  ".join(f"{k} {v:.2f}" for k, v in m.items()), flush=True)
         time.sleep(3)
@@ -196,6 +201,7 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+    machine.end(out)
     mean = {k: statistics.mean(r[k] for r in rows) for k in ("fps_avg", "low1_fps", "stutter_pct")}
     print(f"[{args.name}] mean fps {mean['fps_avg']:.1f}, 1 % low {mean['low1_fps']:.1f}, "
           f"stutter {mean['stutter_pct']:.2f} % -> {out / 'aquarium.csv'}")

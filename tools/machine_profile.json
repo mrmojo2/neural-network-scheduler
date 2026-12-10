@@ -1,0 +1,15 @@
+{
+ "_comment": "The fixed state of every run (tools/machine.py). Change it only deliberately, in its own commit.",
+ "kernel_release": "7.3.5-arch1-1",
+ "kernel_build": "#1 SMP PREEMPT_DYNAMIC Tue, 17 Nov 2026 22:28:33 +0000",
+ "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+ "governor": "performance",
+ "epp": "performance",
+ "no_turbo": "1",
+ "smt": "on",
+ "sched_ext": "disabled",
+ "max_busy_pct": 10,
+ "temp_gate_c": 45,
+ "temp_gate_c_note": "PROVISIONAL: to be calibrated from a cooldown measurement with turbo off",
+ "temp_gate_timeout_s": 900
+}

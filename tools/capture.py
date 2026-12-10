@@ -38,6 +38,8 @@ def main():
     ap.add_argument("--load-cpus", type=int, default=os.cpu_count())
     ap.add_argument("--load-pct", type=int, default=100)
     ap.add_argument("--port", type=int, default=8124)
+    ap.add_argument("--force", action="store_true",
+                    help="run even if the machine does not match tools/machine_profile.json")
     a = ap.parse_args()
     if os.geteuid() != 0:
         sys.exit("run with sudo (procwatch needs root)")
@@ -47,8 +49,8 @@ def main():
     if out.exists():
         sys.exit(f"{out} exists: choose another --name")
     out.parent.mkdir(parents=True, exist_ok=True)
-    import runinfo
-    runinfo.write(out.parent)
+    import machine
+    machine.begin(out.parent, force=a.force)
     frames = out.parent / f".{a.name}.frames"
     frames.unlink(missing_ok=True)
 
@@ -83,6 +85,7 @@ def main():
         if 'pw' in locals() and pw.poll() is None:
             pw.send_signal(2)   # SIGINT: procwatch flushes and writes meta.txt
             pw.wait(timeout=30)
+    machine.end(out.parent)
     time.sleep(0.5)
     shutil.move(frames, out / "frames_epoch.txt")
     (out / "capture.json").write_text(json.dumps(

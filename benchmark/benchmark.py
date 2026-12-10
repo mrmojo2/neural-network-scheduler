@@ -743,6 +743,7 @@ def run_all(
     runs: int,
     output_root: Path,
     registry: ProcessRegistry,
+    force: bool = False,
 ) -> None:
     """Run every benchmark, write CSVs, and produce the summary."""
     benchmarks = build_benchmarks()
@@ -751,8 +752,8 @@ def run_all(
     run_dir = output_root / name
     run_dir.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-    import runinfo
-    runinfo.write(run_dir)
+    import machine
+    machine.begin(run_dir, force=force)
 
     results: list[BenchmarkResult] = []
 
@@ -776,6 +777,7 @@ def run_all(
     summary_text = build_summary_document(name, results)
     summary_path = run_dir / "summary.txt"
     summary_path.write_text(summary_text, encoding="utf-8")
+    machine.end(run_dir)
 
     print(f"\nAll benchmarks complete. Results written to: {run_dir}")
 
@@ -811,6 +813,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help=f"Root directory for results (default: {DEFAULT_OUTPUT!r}).",
     )
 
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Run even if the machine does not match tools/machine_profile.json "
+        "(the mismatches are recorded in system.json).",
+    )
     args = parser.parse_args(argv)
 
     if args.runs < 1:
@@ -836,7 +844,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         check_dependencies()
-        run_all(args.name, args.runs, args.output, registry)
+        run_all(args.name, args.runs, args.output, registry, args.force)
     except KeyboardInterrupt:
         # Clean shutdown: terminate any background load and report clearly.
         print(

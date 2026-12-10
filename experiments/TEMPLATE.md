@@ -18,7 +18,7 @@ The single setting that changes, and its levels.
 ## Held fixed
 | Setting | Value |
 |---|---|
-| Machine state | AC power, governor, SMT, no other load (see system.json) |
+| Machine state | tools/machine_profile.json at commit ... (kernel, governor, turbo off, temperature gate) |
 | Workload | |
 | Background load | |
 | Data collection | (capture length, workloads captured, which events) |
