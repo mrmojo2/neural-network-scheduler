@@ -286,6 +286,14 @@ not 5000: schbench's default request (5 operations, 256 KB footprint) is
 Now `-n 2 -F 64` (~0.6 ms requests), 8 workers (`-t 4`), 4000 asked: 1.85
 CPUs alone (~3000 requests/s reached). Pilot 3: request-response and io.
 
+**Pilot 3** (`pilot3-*`), both accepted, no drops, not throttled.
+request-response 1.75 CPUs at 3018 requests/s; its runs have a median of
+604 us and 71 % fall inside the 0.25-12 ms request range. io 1.11 CPUs with
+8 jobs at 133k switches/s (plus 1.17 CPUs of other tasks, mostly kernel
+threads completing the I/O); its runs have a median of 19 us, none inside
+the range. **The pilot is complete; the parameters in collect.py are final
+for dataset-v1.**
+
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,
 censored share, burst distribution; filled in after the collection)
