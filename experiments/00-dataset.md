@@ -268,6 +268,24 @@ burst-history input passes on run 1. The ~6.6 us is also a first estimate of
 the module's cost per wakeup (with its tracepoint on): ~0.4 CPU at the
 59k wakeups/s of that run. Experiment 01 must measure it.
 
+**Parity 2** (`runs/parity-20261211-165101`): **PASS.** 617k wakeups of
+born tasks, 99.79 % found in the module's log, every input within tolerance
+for at least 99.79 % of them (no tracefs overrun). The module's counter puts
+the network itself (forward + exp2) at **4.8 us per prediction (mean)** for
+the 21-32-32-1 network: no SIMD in the kernel, 1.6 GHz with turbo off, and
+the weights likely out of cache at each wakeup. At 50k wakeups/s that is
+0.25 CPU, a cost experiment 01 must count; the size rule above keeps the
+smallest network that is as accurate.
+
+**Pilot 2** (`pilot2-*`): message-passing 1.55, interactive 0.97 at 59 fps
+with vsync, not throttled (kept). io 1.59 with 16 jobs but **rejected:
+procwatch dropped 6.9M events** at 152k switches/s (message-passing's 104k/s
+passes): fio now 8 jobs. request-response 3.63 CPUs at **493 requests/s**,
+not 5000: schbench's default request (5 operations, 256 KB footprint) is
+~8 ms of CPU, so the 4 workers were saturated and the rate never mattered.
+Now `-n 2 -F 64` (~0.6 ms requests), 8 workers (`-t 4`), 4000 asked: 1.85
+CPUs alone (~3000 requests/s reached). Pilot 3: request-response and io.
+
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,
 censored share, burst distribution; filled in after the collection)

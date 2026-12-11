@@ -67,12 +67,18 @@ K = {50: 2, 100: 6, 150: 10, 200: 14}
 # config.json. Pilot 1 (runs/dataset-v1-pilot, foreground CPUs): periodic
 # 1.74, compile 1.69 (kept); request-response 3.66 at 10000 rps, message-
 # passing 0.97, io 0.48 with 4 jobs, interactive 3.26 uncapped (changed).
+# Pilot 2: message-passing 1.55, interactive 0.97 at 59 fps (kept); io 1.59
+# with 16 jobs but procwatch dropped events (152k switches/s); schbench 3.63
+# at only 493 rps: its default request (5 operations, 256 KB) is ~8 ms of
+# CPU, so 4 workers were saturated whatever -R said. Now ~0.6 ms requests
+# (-n 2 -F 64), 8 workers, 4000 rps asked (~3000 reached): 1.85 CPUs alone.
 PARAMS = {
     "periodic_threads": 4, "periodic_util": 1.5,
-    "schbench_message_threads": 2, "schbench_workers": 2, "schbench_rps": 5000,
+    "schbench_message_threads": 2, "schbench_workers": 4, "schbench_rps": 4000,
+    "schbench_operations": 2, "schbench_footprint_kb": 64,
     "make_jobs": 2,
     "messaging_groups": 1, "messaging_loops": 40, "pipe_loops": 20000, "messaging_pause_s": 0.05,
-    "fio_jobs": 16,
+    "fio_jobs": 8,
     "aquarium_fish": 1000, "aquarium_vsync": True,
 }
 PORT = 8125
@@ -94,6 +100,7 @@ def fg_request_response(seed, d, out):
     p = PARAMS
     return [("schbench", ["schbench", "-m", str(p["schbench_message_threads"]),
                           "-t", str(p["schbench_workers"]), "-R", str(p["schbench_rps"]),
+                          "-n", str(p["schbench_operations"]), "-F", str(p["schbench_footprint_kb"]),
                           "-r", str(d)], None)]
 
 
