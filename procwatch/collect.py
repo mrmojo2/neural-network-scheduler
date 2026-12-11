@@ -82,6 +82,11 @@ PARAMS = {
     "aquarium_fish": 1000, "aquarium_vsync": True,
 }
 PORT = 8125
+# procwatch's reader runs at this nice (fair class). At nice 0 it was starved
+# in b1-io-200 (14 stress-ng workers + 8 fio jobs on 8 CPUs) and dropped 5.3M
+# events at ~80k switches/s, while b1-io-50 recorded 107k/s with none.
+# From block 1's re-capture on (deviation in experiments/00-dataset.md).
+PROCWATCH_NICE = -10
 
 
 # ---------------------------------------------------------------------------
@@ -268,14 +273,16 @@ def capture(cid, out_root, family, level, k, user, force, extra):
               "params": PARAMS, "versions": versions(),
               "binutils_src_sha256": (WORK / "binutils-src.sha256").read_text().strip()
               if (WORK / "binutils-src.sha256").exists() else None,
-              "started": datetime.now().isoformat(timespec="seconds"), "status": "running"}
+              "started": datetime.now().isoformat(timespec="seconds"), "status": "running",
+              "procwatch_nice": PROCWATCH_NICE}
     write_config(out, config, user)
 
     # 3. procwatch, background, foreground
     procs, fg, bg = [], [], []
     pw_dir = out / "procwatch"
     pw = subprocess.Popen([str(PROCWATCH), "-o", str(pw_dir), "-l", cid,
-                           "-d", str(DURATION + 120)], stdout=subprocess.DEVNULL)
+                           "-d", str(DURATION + 120)], stdout=subprocess.DEVNULL,
+                          preexec_fn=lambda: os.nice(PROCWATCH_NICE))
     time.sleep(1)
     early = []
     try:

@@ -294,6 +294,17 @@ threads completing the I/O); its runs have a median of 19 us, none inside
 the range. **The pilot is complete; the parameters in collect.py are final
 for dataset-v1.**
 
+## Collection log
+
+**Block 1** (2026-12-11): 17 of 18 accepted, none throttled. `b1-io-200`
+rejected: procwatch dropped 5.3M events while attempting ~80k switches/s,
+although `b1-io-50` recorded 107k/s with no drops. Cause: procwatch's reader,
+at nice 0, was starved by 14 stress-ng workers and 8 fio jobs on 8 CPUs.
+**Deviation: from the re-capture of `b1-io-200` on, procwatch runs at nice
+-10** (fair class; `procwatch_nice` in config.json). The 17 accepted
+captures of block 1 are kept: procwatch had no drops in them, so it was not
+short of CPU, and its own rows are excluded from the dataset.
+
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,
 censored share, burst distribution; filled in after the collection)
