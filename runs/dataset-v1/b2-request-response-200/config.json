@@ -1,0 +1,106 @@
+{
+ "id": "b2-request-response-200",
+ "dataset": "dataset-v1",
+ "family": "request-response",
+ "level": 200,
+ "stress_workers": 14,
+ "seed": 2610630553,
+ "duration_s": 90,
+ "block": 2,
+ "role": "train",
+ "order_index": 2,
+ "order": [
+  "b2-message-passing-100",
+  "b2-request-response-50",
+  "b2-request-response-200",
+  "b2-message-passing-200",
+  "b2-compile-200",
+  "b2-periodic-50",
+  "b2-io-50",
+  "b2-compile-50",
+  "b2-periodic-100",
+  "b2-message-passing-50",
+  "b2-interactive-200",
+  "b2-interactive-50",
+  "b2-request-response-100",
+  "b2-io-200",
+  "b2-periodic-200",
+  "b2-compile-100",
+  "b2-io-100",
+  "b2-interactive-100"
+ ],
+ "params": {
+  "periodic_threads": 4,
+  "periodic_util": 1.5,
+  "schbench_message_threads": 2,
+  "schbench_workers": 4,
+  "schbench_rps": 4000,
+  "schbench_operations": 2,
+  "schbench_footprint_kb": 64,
+  "make_jobs": 2,
+  "messaging_groups": 1,
+  "messaging_loops": 40,
+  "pipe_loops": 20000,
+  "messaging_pause_s": 0.05,
+  "fio_jobs": 8,
+  "aquarium_fish": 1000,
+  "aquarium_vsync": true
+ },
+ "versions": {
+  "stress-ng": "stress-ng, version 0.22.02 (gcc 16.2.1, x86_64 Linux 7.3.5-arch1-1)",
+  "perf": "perf version 7.3.4-1",
+  "fio": "fio-3.43",
+  "mpv": "mpv v0.42.0 Copyright \u00a9 2000-2026 mpv/MPlayer/mplayer2 projects",
+  "chromium": "Chromium 158.0.8127.36 Arch Linux",
+  "schbench": "/usr/bin/schbench",
+  "gcc": "gcc (GCC) 16.2.1 20260810"
+ },
+ "binutils_src_sha256": "36cc4af7adf6598cfbe0863505338c2ae3fa533afc5b6e6d2508aa810b64ed5c",
+ "started": "2026-12-11T20:20:36",
+ "status": "accepted",
+ "procwatch_nice": -10,
+ "foreground": [
+  {
+   "name": "schbench",
+   "pid": 80683,
+   "cmd": [
+    "schbench",
+    "-m",
+    "2",
+    "-t",
+    "4",
+    "-R",
+    "4000",
+    "-n",
+    "2",
+    "-F",
+    "64",
+    "-r",
+    "100"
+   ],
+   "cwd": null
+  }
+ ],
+ "background": [
+  {
+   "name": "stress-ng",
+   "pid": 80682,
+   "cmd": [
+    "stress-ng",
+    "--cpu",
+    "14",
+    "-q",
+    "--timeout",
+    "120s"
+   ]
+  }
+ ],
+ "ended": "2026-12-11T20:22:22",
+ "procwatch": {
+  "duration_s": "105.478",
+  "events_switch": "849149",
+  "events_waking": "406031",
+  "events_wakeup": "406104"
+ },
+ "reasons": []
+}

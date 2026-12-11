@@ -118,6 +118,18 @@ def cpu_busy_pct(seconds=2.0):
     return round(100 * (1 - (i1 - i0) / max(1, t1 - t0)), 1)
 
 
+def settled_busy_pct(max_pct, timeout=30.0):
+    """cpu_busy_pct, re-measured (2 s at a time) while it is above max_pct, for
+    up to `timeout` s: a short spike (writeback after the compile tree is
+    restored, the end of the previous capture) is waited out; something that
+    keeps running still fails. Returns (busy, waited seconds)."""
+    t0 = time.time()
+    busy = cpu_busy_pct()
+    while busy > max_pct and time.time() - t0 < timeout:
+        busy = cpu_busy_pct()
+    return busy, round(time.time() - t0, 1)
+
+
 def collect_fixed():
     """Everything that should be identical between two comparable runs."""
     u = platform.uname()
@@ -240,7 +252,7 @@ def begin(run_dir, force=False):
     run_dir = Path(run_dir)
     profile = load_profile()
     fixed = collect_fixed()
-    busy = cpu_busy_pct()
+    busy, busy_waited = settled_busy_pct(profile["max_busy_pct"])
     fails = check(profile, fixed, busy)
     if fails:
         print("machine state does not match tools/machine_profile.json:", file=sys.stderr)
@@ -253,7 +265,7 @@ def begin(run_dir, force=False):
     info = {**fixed,
             "profile": profile,
             "check": {"forced": bool(fails) and force, "failures": fails},
-            "temp_gate_waited_s": waited,
+            "temp_gate_waited_s": waited, "busy_waited_s": busy_waited,
             "start": collect_volatile(busy_seconds=0) | {"cpu_busy_pct": busy}}
     run_dir.mkdir(parents=True, exist_ok=True)
     _chown(run_dir)

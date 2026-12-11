@@ -28,7 +28,7 @@ def load(cfg: str, bench: str) -> list[dict[str, str]]:
 
 # Per-run snapshots and bookkeeping; the fixed state is everything else.
 IGNORE_SYSTEM = {"git_commit", "start", "end", "check", "throttled",
-                 "changed_during_run", "temp_gate_waited_s"}
+                 "changed_during_run", "temp_gate_waited_s", "busy_waited_s"}
 
 
 def check_comparable(cfgs: list[str]) -> None:

@@ -305,6 +305,14 @@ at nice 0, was starved by 14 stress-ng workers and 8 fio jobs on 8 CPUs.
 captures of block 1 are kept: procwatch had no drops in them, so it was not
 short of CPU, and its own rows are excluded from the dataset.
 
+Re-capture `b1-io-200-r2` at nice -10: accepted. Block 1 complete.
+
+**Block 2** stopped after 15 accepted captures: before `b2-compile-100` the
+machine check measured 10.1 % busy (limit 10 %) over its 2 s window, just
+after the compile tree was restored and caches dropped. From then on the
+check re-measures for up to 30 s while above the limit (`busy_waited_s` in
+system.json); something that keeps running still fails.
+
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,
 censored share, burst distribution; filled in after the collection)
