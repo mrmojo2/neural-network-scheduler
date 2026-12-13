@@ -156,11 +156,19 @@ def summary(err: np.ndarray) -> dict:
 
 
 def evaluate(d: pd.DataFrame, pred: np.ndarray) -> dict:
-    """Primary: per-family MAE averaged over families; plus per family and level."""
+    """Primary: per-family MAE averaged over families; plus per family and level.
+    Every row counts (the module predicts for every task); the same metric on
+    the workloads' own processes alone (role foreground:*) is reported beside
+    it, not used for the verdict (decided 2026-12-13)."""
     err = clamp(pred) - d[TARGET].to_numpy(np.float64)
     fam = {f: summary(err[m]) for f, m in d.groupby("family").indices.items()}
     lvl = {str(l): summary(err[m]) for l, m in d.groupby(d.level.fillna(-1)).indices.items()}
+    fg = d.role.astype(str).str.startswith("foreground").to_numpy()
+    fg_fam = {f: float(np.abs(err[m][fg[m]]).mean()) for f, m in d.groupby("family").indices.items()
+              if fg[m].any()}
     return {"primary_mae_log2": float(np.mean([v["mae_log2"] for v in fam.values()])),
+            "foreground_primary_mae_log2": float(np.mean(list(fg_fam.values()))) if fg_fam else None,
+            "foreground_share": float(fg.mean()),
             "too_short_2x": float(np.mean([v["too_short_2x"] for v in fam.values()])),
             "within_2x": float(np.mean([v["within_2x"] for v in fam.values()])),
             "all": summary(err), "per_family": fam, "per_level": lvl}
@@ -191,16 +199,17 @@ def print_results(name: str, res: dict[str, dict]) -> None:
     models = list(res)
     fams = sorted(next(iter(res.values()))["per_family"])
     print(f"\n=== {name}: {next(iter(res.values()))['all']['n']:,} wakeups")
-    print(f"{'model':<14} {'PRIMARY':>8} {'too short':>9} {'within2x':>8} | " +
+    print(f"{'model':<14} {'PRIMARY':>8} {'too short':>9} {'within2x':>8} {'fg only':>8} | " +
           " ".join(f"{f[:10]:>10}" for f in fams))
     best = min(r["primary_mae_log2"] for r in res.values())
     for m in models:
         r = res[m]
         print(f"{m:<14} {r['primary_mae_log2']:8.3f}{'*' if r['primary_mae_log2'] == best else ' '}"
-              f"{r['too_short_2x']:8.1%} {r['within_2x']:8.1%} | " +
+              f"{r['too_short_2x']:8.1%} {r['within_2x']:8.1%} "
+              f"{r['foreground_primary_mae_log2'] if r['foreground_primary_mae_log2'] is not None else float('nan'):8.3f} | " +
               " ".join(f"{r['per_family'][f]['mae_log2']:10.3f}" for f in fams))
-    print("PRIMARY = MAE log2 per family, averaged over families (* = best); "
-          "per-family columns: MAE log2")
+    print("PRIMARY = MAE log2 per family, averaged over families (* = best), all rows; "
+          "fg only = the same on the workloads' own processes; per-family columns: MAE log2")
 
 
 def verdict(results: dict[str, dict[str, dict]]) -> dict[str, bool]:

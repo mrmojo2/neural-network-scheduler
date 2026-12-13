@@ -325,6 +325,15 @@ re-captured as `b1-io-200-r2`). Block 1's other 17 captures ran procwatch
 at nice 0, all later ones at nice -10. 5.9 GB of compressed traces. Still
 to do: the desktop capture (test only).
 
+**Rows from other processes are kept (decided 2026-12-13).** In compile
+captures most rows come from desktop processes, chiefly KDE's file indexer
+`baloo_file` indexing the build tree (64k of 88k rows in b2-compile-100),
+the same in every block. All rows are used for training and for the
+primary metric, as the module predicts for every task; no process supplies
+more than 10 % of a cell. The metric on the workloads' own processes
+(foreground roles) is reported beside it. For experiment 01's benchmarks
+Baloo should be disabled (`balooctl6 disable`).
+
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,
 censored share, burst distribution; filled in after the collection)
