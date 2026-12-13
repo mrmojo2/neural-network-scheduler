@@ -42,12 +42,26 @@ likely to matter:
 
 | Family | Benchmark | Primary metric | Guard metrics |
 |---|---|---|---|
-| request-response | schbench, dataset setup (`-m 2 -t 4 -n 2 -F 64 -R 4000`), 30 s | p99 wakeup latency | requests/s, p99 request latency |
+| request-response | schbench `-m 2 -t 4 -n 2 -F 64 -R 2000`, 5 s warm-up + 30 s | p99 request latency | requests/s |
 | interactive | aquarium, **uncapped** (vsync off), 5 s warm-up + 30 s | p99 frame time | average fps |
-| periodic | `periodic.c` (dataset setup), 30 s | p99 lateness of period starts | share of periods missed |
-| compile | binutils, a fixed target at `-j2`, run to completion | wall time | |
+| periodic | `periodic.c -r` (dataset setup), 30 s | p99 wake lateness | share of periods missed |
+| compile | binutils `make -j2 all-bfd` (tentative; step 3), run to completion | wall time | |
 
-For every run also: stress-ng bogo-ops/s (the background's throughput),
+Changes made while writing the runner, before any run (2026-12-13):
+
+- **schbench:** its *wakeup* latency in `-R` mode is not a scheduling
+  delay: p99 0.3-0.8 s on an idle machine, below capacity, so it is
+  recorded but not used. Its **request latency** behaves (p99 1.5 ms idle,
+  12 ms at 200 % load) and is the primary metric. The rate is 2000/s, not
+  the dataset's 4000/s: at 4000/s schbench cannot keep up (about 3000/s),
+  so requests queue and the latency measures the backlog; 2000/s is reached
+  even at 200 % load (1966/s).
+- **periodic:** wake lateness = the time a period actually starts minus the
+  time the thread asked to be woken at; a missed period = its compute ran
+  past the next period's start. Reported with `-r`; without it the dataset
+  workload is unchanged.
+
+For every run also: the background's CPU time per second (stress-ng's throughput),
 context switches/s (`/proc/stat`), and for A', B, C the module's counters
 (predictions, network ns per prediction, request histogram).
 
@@ -93,9 +107,8 @@ none**; the same rule for B vs C.
 
 ## Before the first round
 
-1. `periodic.c`: report the lateness of every period start and the share
-   of missed periods.
-2. A runner, `benchmark/exp01.py`: treatments, blocks, resume, metrics.
+1. ~~`periodic.c` lateness report~~: `-r` (done).
+2. ~~A runner~~: `benchmark/exp01.py` (done).
 3. The compile target: chosen in a short pilot (about 60-120 s at -j2).
 4. **Live smoke test of B and C**: the module has only run in dry-run
    mode. A few minutes live with the desktop in use; check that it stays
