@@ -1,0 +1,85 @@
+train       :   742,226 wakeups from  45 captures, families ['compile', 'interactive', 'io', 'periodic', 'request-response']
+val         :   157,892 wakeups from  15 captures, families ['compile', 'interactive', 'io', 'periodic', 'request-response']
+test        :   600,000 wakeups from   3 captures, families ['message-passing']
+epoch   1  train L1 11.4902 (unclamped)  val L1 0.7068 (clamped)
+epoch   2  train L1 1.5005 (unclamped)  val L1 0.5329 (clamped)
+epoch   3  train L1 0.6407 (unclamped)  val L1 0.3958 (clamped)
+epoch   4  train L1 0.4475 (unclamped)  val L1 0.3552 (clamped)
+epoch   5  train L1 0.3889 (unclamped)  val L1 0.3447 (clamped)
+epoch   6  train L1 0.3591 (unclamped)  val L1 0.3226 (clamped)
+epoch   7  train L1 0.3231 (unclamped)  val L1 0.2944 (clamped)
+epoch   8  train L1 0.3043 (unclamped)  val L1 0.2813 (clamped)
+epoch   9  train L1 0.2939 (unclamped)  val L1 0.2778 (clamped)
+epoch  10  train L1 0.2869 (unclamped)  val L1 0.2733 (clamped)
+epoch  11  train L1 0.2828 (unclamped)  val L1 0.2717 (clamped)
+epoch  12  train L1 0.2799 (unclamped)  val L1 0.2684 (clamped)
+epoch  13  train L1 0.2777 (unclamped)  val L1 0.2685 (clamped)
+epoch  14  train L1 0.2755 (unclamped)  val L1 0.2679 (clamped)
+epoch  15  train L1 0.2738 (unclamped)  val L1 0.2679 (clamped)
+epoch  16  train L1 0.2721 (unclamped)  val L1 0.2650 (clamped)
+epoch  17  train L1 0.2704 (unclamped)  val L1 0.2639 (clamped)
+epoch  18  train L1 0.2690 (unclamped)  val L1 0.2631 (clamped)
+epoch  19  train L1 0.2675 (unclamped)  val L1 0.2620 (clamped)
+epoch  20  train L1 0.2660 (unclamped)  val L1 0.2591 (clamped)
+epoch  21  train L1 0.2644 (unclamped)  val L1 0.2607 (clamped)
+epoch  22  train L1 0.2630 (unclamped)  val L1 0.2591 (clamped)
+epoch  23  train L1 0.2614 (unclamped)  val L1 0.2568 (clamped)
+epoch  24  train L1 0.2602 (unclamped)  val L1 0.2561 (clamped)
+epoch  25  train L1 0.2586 (unclamped)  val L1 0.2560 (clamped)
+epoch  26  train L1 0.2570 (unclamped)  val L1 0.2561 (clamped)
+epoch  27  train L1 0.2558 (unclamped)  val L1 0.2550 (clamped)
+epoch  28  train L1 0.2546 (unclamped)  val L1 0.2546 (clamped)
+epoch  29  train L1 0.2534 (unclamped)  val L1 0.2520 (clamped)
+epoch  30  train L1 0.2525 (unclamped)  val L1 0.2519 (clamped)
+epoch  31  train L1 0.2517 (unclamped)  val L1 0.2514 (clamped)
+epoch  32  train L1 0.2512 (unclamped)  val L1 0.2508 (clamped)
+epoch  33  train L1 0.2507 (unclamped)  val L1 0.2520 (clamped)
+epoch  34  train L1 0.2504 (unclamped)  val L1 0.2515 (clamped)
+epoch  35  train L1 0.2501 (unclamped)  val L1 0.2503 (clamped)
+epoch  36  train L1 0.2499 (unclamped)  val L1 0.2500 (clamped)
+epoch  37  train L1 0.2494 (unclamped)  val L1 0.2509 (clamped)
+epoch  38  train L1 0.2491 (unclamped)  val L1 0.2492 (clamped)
+epoch  39  train L1 0.2489 (unclamped)  val L1 0.2501 (clamped)
+epoch  40  train L1 0.2484 (unclamped)  val L1 0.2506 (clamped)
+epoch  41  train L1 0.2479 (unclamped)  val L1 0.2490 (clamped)
+epoch  42  train L1 0.2474 (unclamped)  val L1 0.2478 (clamped)
+epoch  43  train L1 0.2472 (unclamped)  val L1 0.2495 (clamped)
+epoch  44  train L1 0.2469 (unclamped)  val L1 0.2473 (clamped)
+epoch  45  train L1 0.2467 (unclamped)  val L1 0.2472 (clamped)
+epoch  46  train L1 0.2464 (unclamped)  val L1 0.2483 (clamped)
+epoch  47  train L1 0.2463 (unclamped)  val L1 0.2473 (clamped)
+epoch  48  train L1 0.2462 (unclamped)  val L1 0.2477 (clamped)
+epoch  49  train L1 0.2461 (unclamped)  val L1 0.2482 (clamped)
+epoch  50  train L1 0.2461 (unclamped)  val L1 0.2480 (clamped)
+epoch  51  train L1 0.2459 (unclamped)  val L1 0.2467 (clamped)
+epoch  52  train L1 0.2458 (unclamped)  val L1 0.2464 (clamped)
+epoch  53  train L1 0.2457 (unclamped)  val L1 0.2468 (clamped)
+epoch  54  train L1 0.2457 (unclamped)  val L1 0.2468 (clamped)
+epoch  55  train L1 0.2457 (unclamped)  val L1 0.2475 (clamped)
+epoch  56  train L1 0.2456 (unclamped)  val L1 0.2478 (clamped)
+epoch  57  train L1 0.2455 (unclamped)  val L1 0.2479 (clamped)
+epoch  58  train L1 0.2453 (unclamped)  val L1 0.2458 (clamped)
+epoch  59  train L1 0.2454 (unclamped)  val L1 0.2465 (clamped)
+epoch  60  train L1 0.2454 (unclamped)  val L1 0.2462 (clamped)
+epoch  61  train L1 0.2452 (unclamped)  val L1 0.2469 (clamped)
+epoch  62  train L1 0.2452 (unclamped)  val L1 0.2466 (clamped)
+epoch  63  train L1 0.2452 (unclamped)  val L1 0.2463 (clamped)
+epoch  64  train L1 0.2451 (unclamped)  val L1 0.2466 (clamped)
+epoch  65  train L1 0.2450 (unclamped)  val L1 0.2459 (clamped)
+epoch  66  train L1 0.2450 (unclamped)  val L1 0.2486 (clamped)
+early stop: no validation improvement for 8 epochs
+
+=== test: 600,000 wakeups
+model           PRIMARY too short within2x  fg only | message-pa
+default 2.8ms     3.473     0.0%     0.2%    3.472 |      3.473
+global median     0.014*    0.5%    99.5%    0.014 |      0.014
+prev burst        0.020     0.5%    99.2%    0.021 |      0.020
+EWMA 1/2          0.020     0.5%    99.2%    0.020 |      0.020
+EWMA 1/8          0.021     0.5%    99.3%    0.021 |      0.021
+linear            0.023     0.5%    99.2%    0.023 |      0.023
+BurstNet          0.017     0.5%    99.5%    0.017 |      0.017
+PRIMARY = MAE log2 per family, averaged over families (* = best), all rows; fg only = the same on the workloads' own processes; per-family columns: MAE log2
+
+BurstNet beats (on test; MISSING test-150, test-mixed): default 2.8ms yes, global median NO, prev burst yes, EWMA 1/2 yes, EWMA 1/8 yes, linear yes
+
+saved model and metrics to models/loo-message-passing/

@@ -351,6 +351,24 @@ ns per prediction** (32x32: 4.8 us), about 0.03 CPU at the run's ~55k
 predictions/s. Not yet measured: the rest of the module's cost per wakeup
 (input bookkeeping; ~1.8 us with the tracepoint on, from parity 1).
 
+**Leave one family out** (`models/loo-*`, 21-8-1, trained and validated
+without the family, tested on its block-5 captures). MAE log2 on the left-out
+family: network trained without it / with it / best baseline:
+
+| Left out | Without | With | Best baseline |
+|---|---|---|---|
+| compile | 0.614 | 0.559 | 0.781 (global median) |
+| interactive | 0.315 | 0.306 | 0.327 (EWMA 1/8) |
+| io | 0.034 | 0.004 | 0.000 (global median) |
+| message-passing | 0.017 | 0.014 | 0.014 (global median) |
+| periodic | 0.439 | 0.343 | 0.325 (EWMA 1/8) |
+| request-response | 0.283 | 0.169 | 0.133 (prev burst) |
+
+It carries over to an unseen compile or interactive workload, not to an
+unseen periodic or request-response one, where a task's own last bursts
+predict best and even the network trained on them is behind the simplest
+history baseline. (The baselines here are refit without the family.)
+
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,
 censored share, burst distribution; filled in after the collection)
