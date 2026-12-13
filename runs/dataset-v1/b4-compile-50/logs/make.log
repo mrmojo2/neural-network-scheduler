@@ -1,0 +1,116 @@
+ar: `u' modifier ignored since `D' is the default (see `U')
+/home/mrmojo/src/binutils-2.35.2/libiberty/dyn-string.c: In function 'dyn_string_insert_cstr':
+/home/mrmojo/src/binutils-2.35.2/libiberty/dyn-string.c:280:3: warning: 'strncpy' output truncated before terminating nul copying as many bytes from a string as its length [-Wstringop-truncation]
+  280 |   strncpy (dest->s + pos, src, length);
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/mrmojo/src/binutils-2.35.2/libiberty/dyn-string.c:272:16: note: length computed here
+  272 |   int length = strlen (src);
+      |                ^~~~~~~~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/archive.c: In function '_bfd_compute_and_write_armap':
+/home/mrmojo/src/binutils-2.35.2/bfd/archive.c:2268:12: warning: variable 'elt_no' set but not used [-Wunused-but-set-variable=]
+ 2268 |   file_ptr elt_no = 0;
+      |            ^~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/bfd.c: In function '_bfd_doprnt':
+/home/mrmojo/src/binutils-2.35.2/bfd/bfd.c:900:23: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+  900 |           char *end = strchr (ptr, '%');
+      |                       ^~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/targets.c: In function 'bfd_get_target_info':
+/home/mrmojo/src/binutils-2.35.2/bfd/targets.c:1661:23: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1661 |           char *hyp = strchr (tname, '-');
+      |                       ^~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function 'bfd_elf_link_record_dynamic_symbol':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:543:9: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+  543 |       p = strchr (name, ELF_VER_CHR);
+      |         ^
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function 'bfd_elf_record_link_assignment':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:623:23: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+  623 |       char *version = strrchr (name, ELF_VER_CHR);
+      |                       ^~~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function '_bfd_elf_merge_symbol':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:1082:19: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1082 |       new_version = strrchr (name, ELF_VER_CHR);
+      |                   ^
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:1132:29: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1132 |                 old_version = strrchr (h->root.root.string,
+      |                             ^
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function '_bfd_elf_add_default_symbol':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:1853:5: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1853 |   p = strchr (name, ELF_VER_CHR);
+      |     ^
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function '_bfd_elf_link_assign_sym_version':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:2381:5: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 2381 |   p = strchr (h->root.root.string, ELF_VER_CHR);
+      |     ^
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function 'elf_link_add_object_symbols':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:5160:25: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 5160 |               char *p = strchr (name, ELF_VER_CHR);
+      |                         ^~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:5416:13: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 5416 |           p = strchr (h->root.root.string, ELF_VER_CHR);
+      |             ^
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function '_bfd_elf_archive_symbol_lookup':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:5705:5: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 5705 |   p = strchr (name, ELF_VER_CHR);
+      |     ^
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function 'elf_collect_hash_codes':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:5944:17: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 5944 |       char *p = strchr (name, ELF_VER_CHR);
+      |                 ^~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function 'elf_collect_gnu_hash_codes':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:6017:17: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 6017 |       char *p = strchr (name, ELF_VER_CHR);
+      |                 ^~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function 'elf_link_output_symstrtab':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:9644:27: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 9644 |           char *version = strrchr (name, ELF_VER_CHR);
+      |                           ^~~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:9645:28: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 9645 |           char *base_end = strchr (name, ELF_VER_CHR);
+      |                            ^~~~~~
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c: In function 'elf_link_output_extsym':
+/home/mrmojo/src/binutils-2.35.2/bfd/elflink.c:10341:21: warning: initialization discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+10341 |           char *p = strrchr (h->root.root.string, ELF_VER_CHR);
+      |                     ^~~~~~~
+In file included from /home/mrmojo/src/binutils-2.35.2/bfd/coff-i386.c:618,
+                 from /home/mrmojo/src/binutils-2.35.2/bfd/pei-i386.c:45:
+/home/mrmojo/src/binutils-2.35.2/bfd/coffcode.h: In function 'handle_COMDAT':
+/home/mrmojo/src/binutils-2.35.2/bfd/coffcode.h:1028:29: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1028 |                 target_name = strchr (name, '$');
+      |                             ^
+In file included from /home/mrmojo/src/binutils-2.35.2/bfd/coff-x86_64.c:743,
+                 from /home/mrmojo/src/binutils-2.35.2/bfd/pei-x86_64.c:856:
+/home/mrmojo/src/binutils-2.35.2/bfd/coffcode.h: In function 'handle_COMDAT':
+/home/mrmojo/src/binutils-2.35.2/bfd/coffcode.h:1028:29: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 1028 |                 target_name = strchr (name, '$');
+      |                             ^
+ar: `u' modifier ignored since `D' is the default (see `U')
+ar: `u' modifier ignored since `D' is the default (see `U')
+ar: `u' modifier ignored since `D' is the default (see `U')
+ar: `u' modifier ignored since `D' is the default (see `U')
+/home/mrmojo/src/binutils-2.35.2/gprof/source.c: In function 'annotate_source':
+/home/mrmojo/src/binutils-2.35.2/gprof/source.c:124:21: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+  124 |           name_only = strrchr (sf->name, '/');
+      |                     ^
+/home/mrmojo/src/binutils-2.35.2/binutils/dwarf.c: In function 'new_abbrev_list':
+/home/mrmojo/src/binutils-2.35.2/binutils/dwarf.c:961:56: warning: 'xcalloc' sizes specified with 'sizeof' in the earlier argument and not in the later argument [-Wcalloc-transposed-args]
+  961 |   abbrev_list * list = (abbrev_list *) xcalloc (sizeof * list, 1);
+      |                                                        ^
+/home/mrmojo/src/binutils-2.35.2/binutils/dwarf.c:961:56: note: earlier argument should specify number of elements, later size of each element
+/home/mrmojo/src/binutils-2.35.2/binutils/prdbg.c: In function 'tg_start_function':
+/home/mrmojo/src/binutils-2.35.2/binutils/prdbg.c:2686:11: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+ 2686 |       sep = strchr (name, '(');
+      |           ^
+/home/mrmojo/src/binutils-2.35.2/binutils/objcopy.c: In function 'merge_gnu_build_notes':
+/home/mrmojo/src/binutils-2.35.2/binutils/objcopy.c:2471:18: warning: variable 'old' set but not used [-Wunused-but-set-variable=]
+ 2471 |   bfd_byte *     old;
+      |                  ^~~
+/home/mrmojo/src/binutils-2.35.2/binutils/addr2line.c: In function 'translate_addresses':
+/home/mrmojo/src/binutils-2.35.2/binutils/addr2line.c:324:21: warning: assignment discards 'const' qualifier from pointer target type [-Wdiscarded-qualifiers]
+  324 |                   h = strrchr (filename, '/');
+      |                     ^
+make[1]: *** [Makefile:3651: all-binutils] Terminated
+make: *** [Makefile:854: all] Terminated
+make[4]: *** [Makefile:1094: readelf.o] Terminated
+make[4]: *** [Makefile:1094: unwind-ia64.o] Terminated
+make[3]: *** [Makefile:1140: all-recursive] Terminated
+make[2]: *** [Makefile:766: all] Terminated

@@ -1,0 +1,879 @@
+18 captures of 90 s -> /home/mrmojo/ml-sched-v2/runs/dataset-v1
+  b2-message-passing-100           family message-passing   level 100 %  stress-ng workers  6  (train)
+  b2-request-response-50           family request-response  level 50 %   stress-ng workers  2  (train)
+  b2-request-response-200          family request-response  level 200 %  stress-ng workers 14  (train)
+  b2-message-passing-200           family message-passing   level 200 %  stress-ng workers 14  (train)
+  b2-compile-200                   family compile           level 200 %  stress-ng workers 14  (train)
+  b2-periodic-50                   family periodic          level 50 %   stress-ng workers  2  (train)
+  b2-io-50                         family io                level 50 %   stress-ng workers  2  (train)
+  b2-compile-50                    family compile           level 50 %   stress-ng workers  2  (train)
+  b2-periodic-100                  family periodic          level 100 %  stress-ng workers  6  (train)
+  b2-message-passing-50            family message-passing   level 50 %   stress-ng workers  2  (train)
+  b2-interactive-200               family interactive       level 200 %  stress-ng workers 14  (train)
+  b2-interactive-50                family interactive       level 50 %   stress-ng workers  2  (train)
+  b2-request-response-100          family request-response  level 100 %  stress-ng workers  6  (train)
+  b2-io-200                        family io                level 200 %  stress-ng workers 14  (train)
+  b2-periodic-200                  family periodic          level 200 %  stress-ng workers 14  (train)
+  b2-compile-100                   family compile           level 100 %  stress-ng workers  6  (train)
+  b2-io-100                        family io                level 100 %  stress-ng workers  6  (train)
+  b2-interactive-100               family interactive       level 100 %  stress-ng workers  6  (train)
+[1/18] b2-message-passing-100: already accepted, skipped
+[2/18] b2-request-response-50: already accepted, skipped
+[3/18] b2-request-response-200: already accepted, skipped
+[4/18] b2-message-passing-200: already accepted, skipped
+[5/18] b2-compile-200: already accepted, skipped
+[6/18] b2-periodic-50: already accepted, skipped
+[7/18] b2-io-50: already accepted, skipped
+[8/18] b2-compile-50: already accepted, skipped
+[9/18] b2-periodic-100: already accepted, skipped
+[10/18] b2-message-passing-50: already accepted, skipped
+[11/18] b2-interactive-200: already accepted, skipped
+[12/18] b2-interactive-50: already accepted, skipped
+[13/18] b2-request-response-100: already accepted, skipped
+[14/18] b2-io-200: already accepted, skipped
+[15/18] b2-periodic-200: already accepted, skipped
+[16/18] b2-compile-100: already accepted, skipped
+[17/18] b2-io-100: already accepted, skipped
+[18/18] b2-interactive-100: already accepted, skipped
+done: 0 accepted, 0 rejected
+18 captures of 90 s -> /home/mrmojo/ml-sched-v2/runs/dataset-v1
+  b3-periodic-100                  family periodic          level 100 %  stress-ng workers  6  (train)
+  b3-message-passing-50            family message-passing   level 50 %   stress-ng workers  2  (train)
+  b3-periodic-200                  family periodic          level 200 %  stress-ng workers 14  (train)
+  b3-message-passing-100           family message-passing   level 100 %  stress-ng workers  6  (train)
+  b3-request-response-100          family request-response  level 100 %  stress-ng workers  6  (train)
+  b3-request-response-50           family request-response  level 50 %   stress-ng workers  2  (train)
+  b3-io-200                        family io                level 200 %  stress-ng workers 14  (train)
+  b3-request-response-200          family request-response  level 200 %  stress-ng workers 14  (train)
+  b3-periodic-50                   family periodic          level 50 %   stress-ng workers  2  (train)
+  b3-compile-50                    family compile           level 50 %   stress-ng workers  2  (train)
+  b3-io-50                         family io                level 50 %   stress-ng workers  2  (train)
+  b3-compile-200                   family compile           level 200 %  stress-ng workers 14  (train)
+  b3-io-100                        family io                level 100 %  stress-ng workers  6  (train)
+  b3-interactive-200               family interactive       level 200 %  stress-ng workers 14  (train)
+  b3-interactive-100               family interactive       level 100 %  stress-ng workers  6  (train)
+  b3-compile-100                   family compile           level 100 %  stress-ng workers  6  (train)
+  b3-message-passing-200           family message-passing   level 200 %  stress-ng workers 14  (train)
+  b3-interactive-50                family interactive       level 50 %   stress-ng workers  2  (train)
+[1/18] b3-periodic-100
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-periodic-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=320631       dropped=0
+waking  written=183429       dropped=0
+wakeup  written=183535       dropped=0
+exit    written=106          dropped=0
+   accepted (320631 switches, 9 MiB compressed)
+[2/18] b3-message-passing-50
+temperature gate: 46.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 22.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-message-passing-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=12418672     dropped=0
+waking  written=6333421      dropped=0
+wakeup  written=6344786      dropped=0
+exit    written=11366        dropped=0
+   accepted (12418672 switches, 196 MiB compressed)
+[3/18] b3-periodic-200
+temperature gate: 45.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 24.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-periodic-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=448966       dropped=0
+waking  written=128857       dropped=0
+wakeup  written=128921       dropped=0
+exit    written=68           dropped=0
+   accepted (448966 switches, 10 MiB compressed)
+[4/18] b3-message-passing-100
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 42.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-message-passing-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=5890205      dropped=0
+waking  written=4616929      dropped=0
+wakeup  written=4626315      dropped=0
+exit    written=9388         dropped=0
+   accepted (5890205 switches, 133 MiB compressed)
+[5/18] b3-request-response-100
+temperature gate: 49.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 40.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-request-response-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=785747       dropped=0
+waking  written=405075       dropped=0
+wakeup  written=405107       dropped=0
+exit    written=33           dropped=0
+   accepted (785747 switches, 18 MiB compressed)
+[6/18] b3-request-response-50
+temperature gate: 49.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 34.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-request-response-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=650041       dropped=0
+waking  written=405411       dropped=0
+wakeup  written=405433       dropped=0
+exit    written=24           dropped=0
+   accepted (650041 switches, 16 MiB compressed)
+[7/18] b3-io-200
+temperature gate: 43.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 16.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-io-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=7784381      dropped=0
+waking  written=4327690      dropped=0
+wakeup  written=4327740      dropped=0
+exit    written=49           dropped=0
+   accepted (7784381 switches, 187 MiB compressed)
+[8/18] b3-request-response-200
+temperature gate: 51.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 46.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-request-response-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=837139       dropped=0
+waking  written=396590       dropped=0
+wakeup  written=396624       dropped=0
+exit    written=36           dropped=0
+   accepted (837139 switches, 20 MiB compressed)
+[9/18] b3-periodic-50
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 46.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-periodic-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=446301       dropped=0
+waking  written=225697       dropped=0
+wakeup  written=225753       dropped=0
+exit    written=60           dropped=0
+   accepted (446301 switches, 9 MiB compressed)
+[10/18] b3-compile-50
+temperature gate: 44.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 344.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-compile-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=124042       dropped=0
+waking  written=59685        dropped=0
+wakeup  written=62996        dropped=0
+exit    written=3312         dropped=0
+   accepted (124042 switches, 3 MiB compressed)
+[11/18] b3-io-50
+temperature gate: 46.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 26.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-io-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=11801831     dropped=0
+waking  written=6156346      dropped=0
+wakeup  written=6156381      dropped=0
+exit    written=37           dropped=0
+   accepted (11801831 switches, 248 MiB compressed)
+[12/18] b3-compile-200
+temperature gate: 51.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 356.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-compile-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=333216       dropped=0
+waking  written=46444        dropped=0
+wakeup  written=48059        dropped=0
+exit    written=1615         dropped=0
+   accepted (333216 switches, 7 MiB compressed)
+[13/18] b3-io-100
+temperature gate: 53.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 48.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-io-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=6598937      dropped=0
+waking  written=4557542      dropped=0
+wakeup  written=4557585      dropped=0
+exit    written=46           dropped=0
+   accepted (6598937 switches, 181 MiB compressed)
+[14/18] b3-interactive-200
+temperature gate: 45.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 32.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-interactive-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=736648       dropped=0
+waking  written=315433       dropped=0
+wakeup  written=316015       dropped=0
+exit    written=575          dropped=0
+   accepted (736648 switches, 18 MiB compressed)
+[15/18] b3-interactive-100
+temperature gate: 47.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 38.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-interactive-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=660045       dropped=0
+waking  written=397648       dropped=0
+wakeup  written=398265       dropped=0
+exit    written=613          dropped=0
+   accepted (660045 switches, 18 MiB compressed)
+[16/18] b3-compile-100
+temperature gate: 48.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 348.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-compile-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=111641       dropped=0
+waking  written=49753        dropped=0
+wakeup  written=52530        dropped=0
+exit    written=2778         dropped=0
+   accepted (111641 switches, 3 MiB compressed)
+[17/18] b3-message-passing-200
+temperature gate: 51.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 48.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-message-passing-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=3598937      dropped=0
+waking  written=2299186      dropped=0
+wakeup  written=2304497      dropped=0
+exit    written=5313         dropped=0
+   accepted (3598937 switches, 77 MiB compressed)
+[18/18] b3-interactive-50
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 50.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b3-interactive-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=825182       dropped=0
+waking  written=422661       dropped=0
+wakeup  written=423173       dropped=0
+exit    written=508          dropped=0
+   accepted (825182 switches, 18 MiB compressed)
+done: 18 accepted, 0 rejected
+18 captures of 90 s -> /home/mrmojo/ml-sched-v2/runs/dataset-v1
+  b4-compile-100                   family compile           level 100 %  stress-ng workers  6  (val)
+  b4-compile-200                   family compile           level 200 %  stress-ng workers 14  (val)
+  b4-message-passing-200           family message-passing   level 200 %  stress-ng workers 14  (val)
+  b4-interactive-50                family interactive       level 50 %   stress-ng workers  2  (val)
+  b4-periodic-100                  family periodic          level 100 %  stress-ng workers  6  (val)
+  b4-request-response-100          family request-response  level 100 %  stress-ng workers  6  (val)
+  b4-message-passing-50            family message-passing   level 50 %   stress-ng workers  2  (val)
+  b4-message-passing-100           family message-passing   level 100 %  stress-ng workers  6  (val)
+  b4-periodic-200                  family periodic          level 200 %  stress-ng workers 14  (val)
+  b4-periodic-50                   family periodic          level 50 %   stress-ng workers  2  (val)
+  b4-request-response-200          family request-response  level 200 %  stress-ng workers 14  (val)
+  b4-interactive-100               family interactive       level 100 %  stress-ng workers  6  (val)
+  b4-io-200                        family io                level 200 %  stress-ng workers 14  (val)
+  b4-interactive-200               family interactive       level 200 %  stress-ng workers 14  (val)
+  b4-io-50                         family io                level 50 %   stress-ng workers  2  (val)
+  b4-compile-50                    family compile           level 50 %   stress-ng workers  2  (val)
+  b4-request-response-50           family request-response  level 50 %   stress-ng workers  2  (val)
+  b4-io-100                        family io                level 100 %  stress-ng workers  6  (val)
+[1/18] b4-compile-100
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 362.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-compile-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=109434       dropped=0
+waking  written=46865        dropped=0
+wakeup  written=49629        dropped=0
+exit    written=2764         dropped=0
+   accepted (109434 switches, 3 MiB compressed)
+[2/18] b4-compile-200
+temperature gate: 54.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 350.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-compile-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=328084       dropped=0
+waking  written=42175        dropped=0
+wakeup  written=43792        dropped=0
+exit    written=1616         dropped=0
+   accepted (328084 switches, 6 MiB compressed)
+[3/18] b4-message-passing-200
+temperature gate: 54.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 48.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-message-passing-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=3320566      dropped=0
+waking  written=1983349      dropped=0
+wakeup  written=1988566      dropped=0
+exit    written=5218         dropped=0
+   accepted (3320566 switches, 70 MiB compressed)
+[4/18] b4-interactive-50
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 39.0 °C after 48.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-interactive-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=812390       dropped=0
+waking  written=416022       dropped=0
+wakeup  written=416603       dropped=0
+exit    written=577          dropped=0
+   accepted (812390 switches, 18 MiB compressed)
+[5/18] b4-periodic-100
+temperature gate: 49.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 42.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-periodic-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=234627       dropped=0
+waking  written=130701       dropped=0
+wakeup  written=130752       dropped=0
+exit    written=55           dropped=0
+   accepted (234627 switches, 6 MiB compressed)
+[6/18] b4-request-response-100
+temperature gate: 49.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 44.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-request-response-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=742478       dropped=0
+waking  written=378553       dropped=0
+wakeup  written=378583       dropped=0
+exit    written=33           dropped=0
+   accepted (742478 switches, 17 MiB compressed)
+[7/18] b4-message-passing-50
+temperature gate: 48.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 38.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-message-passing-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=11130574     dropped=0
+waking  written=5657287      dropped=0
+wakeup  written=5669660      dropped=0
+exit    written=12371        dropped=0
+   accepted (11130574 switches, 170 MiB compressed)
+[8/18] b4-message-passing-100
+temperature gate: 45.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 26.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-message-passing-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=5457467      dropped=0
+waking  written=4344683      dropped=0
+wakeup  written=4354463      dropped=0
+exit    written=9771         dropped=0
+   accepted (5457467 switches, 121 MiB compressed)
+[9/18] b4-periodic-200
+temperature gate: 48.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 38.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-periodic-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=422647       dropped=0
+waking  written=109334       dropped=0
+wakeup  written=109393       dropped=0
+exit    written=62           dropped=0
+   accepted (422647 switches, 10 MiB compressed)
+[10/18] b4-periodic-50
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 42.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-periodic-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=310376       dropped=0
+waking  written=155290       dropped=0
+wakeup  written=155338       dropped=0
+exit    written=51           dropped=0
+   accepted (310376 switches, 6 MiB compressed)
+[11/18] b4-request-response-200
+temperature gate: 43.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 14.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-request-response-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=825502       dropped=0
+waking  written=379626       dropped=0
+wakeup  written=379662       dropped=0
+exit    written=39           dropped=0
+   accepted (825502 switches, 20 MiB compressed)
+[12/18] b4-interactive-100
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 42.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-interactive-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=624502       dropped=0
+waking  written=373012       dropped=0
+wakeup  written=373520       dropped=0
+exit    written=502          dropped=0
+   accepted (624502 switches, 17 MiB compressed)
+[13/18] b4-io-200
+temperature gate: 46.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 34.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-io-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=7593739      dropped=0
+waking  written=4174869      dropped=0
+wakeup  written=4174909      dropped=0
+exit    written=45           dropped=0
+   accepted (7593739 switches, 183 MiB compressed)
+[14/18] b4-interactive-200
+temperature gate: 47.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 38.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-interactive-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=693981       dropped=0
+waking  written=288270       dropped=0
+wakeup  written=288743       dropped=0
+exit    written=472          dropped=0
+   accepted (693981 switches, 17 MiB compressed)
+[15/18] b4-io-50
+temperature gate: 45.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 26.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-io-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=10635240     dropped=0
+waking  written=5368754      dropped=0
+wakeup  written=5368786      dropped=0
+exit    written=34           dropped=0
+   accepted (10635240 switches, 212 MiB compressed)
+[16/18] b4-compile-50
+temperature gate: 51.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 352.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-compile-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=112235       dropped=0
+waking  written=53115        dropped=0
+wakeup  written=56423        dropped=0
+exit    written=3309         dropped=0
+   accepted (112235 switches, 2 MiB compressed)
+[17/18] b4-request-response-50
+temperature gate: 47.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 36.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-request-response-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=604289       dropped=0
+waking  written=377415       dropped=0
+wakeup  written=377441       dropped=0
+exit    written=29           dropped=0
+   accepted (604289 switches, 15 MiB compressed)
+[18/18] b4-io-100
+temperature gate: 43.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 14.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b4-io-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=6004660      dropped=0
+waking  written=4220371      dropped=0
+wakeup  written=4220402      dropped=0
+exit    written=35           dropped=0
+   accepted (6004660 switches, 167 MiB compressed)
+done: 18 accepted, 0 rejected
+25 captures of 90 s -> /home/mrmojo/ml-sched-v2/runs/dataset-v1
+  b5-compile-100                   family compile           level 100 %  stress-ng workers  6  (test)
+  b5-io-200                        family io                level 200 %  stress-ng workers 14  (test)
+  b5-compile-150                   family compile           level 150 %  stress-ng workers 10  (test-unseen)
+  b5-message-passing-100           family message-passing   level 100 %  stress-ng workers  6  (test)
+  b5-periodic-200                  family periodic          level 200 %  stress-ng workers 14  (test)
+  b5-compile-200                   family compile           level 200 %  stress-ng workers 14  (test)
+  b5-compile-50                    family compile           level 50 %   stress-ng workers  2  (test)
+  b5-request-response-100          family request-response  level 100 %  stress-ng workers  6  (test)
+  b5-message-passing-150           family message-passing   level 150 %  stress-ng workers 10  (test-unseen)
+  b5-periodic-50                   family periodic          level 50 %   stress-ng workers  2  (test)
+  b5-request-response-50           family request-response  level 50 %   stress-ng workers  2  (test)
+  b5-interactive-150               family interactive       level 150 %  stress-ng workers 10  (test-unseen)
+  b5-interactive-100               family interactive       level 100 %  stress-ng workers  6  (test)
+  b5-request-response-150          family request-response  level 150 %  stress-ng workers 10  (test-unseen)
+  b5-periodic-100                  family periodic          level 100 %  stress-ng workers  6  (test)
+  b5-mixed-nobg                    family mixed             level -      stress-ng workers  0  (test-unseen)
+  b5-request-response-200          family request-response  level 200 %  stress-ng workers 14  (test)
+  b5-io-150                        family io                level 150 %  stress-ng workers 10  (test-unseen)
+  b5-message-passing-200           family message-passing   level 200 %  stress-ng workers 14  (test)
+  b5-message-passing-50            family message-passing   level 50 %   stress-ng workers  2  (test)
+  b5-periodic-150                  family periodic          level 150 %  stress-ng workers 10  (test-unseen)
+  b5-io-100                        family io                level 100 %  stress-ng workers  6  (test)
+  b5-interactive-200               family interactive       level 200 %  stress-ng workers 14  (test)
+  b5-io-50                         family io                level 50 %   stress-ng workers  2  (test)
+  b5-interactive-50                family interactive       level 50 %   stress-ng workers  2  (test)
+[1/25] b5-compile-100
+temperature gate: 52.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 346.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-compile-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=112389       dropped=0
+waking  written=47068        dropped=0
+wakeup  written=49833        dropped=0
+exit    written=2764         dropped=0
+   accepted (112389 switches, 3 MiB compressed)
+[2/25] b5-io-200
+temperature gate: 52.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 42.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-io-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=7905612      dropped=0
+waking  written=4340598      dropped=0
+wakeup  written=4340640      dropped=0
+exit    written=44           dropped=0
+   accepted (7905612 switches, 192 MiB compressed)
+[3/25] b5-compile-150
+temperature gate: 48.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 336.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-compile-150/procwatch/ ... Ctrl+C to stop
+
+switch  written=225214       dropped=0
+waking  written=39711        dropped=0
+wakeup  written=41504        dropped=0
+exit    written=1793         dropped=0
+   accepted (225214 switches, 5 MiB compressed)
+[4/25] b5-message-passing-100
+temperature gate: 52.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 50.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-message-passing-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=5423562      dropped=0
+waking  written=4312988      dropped=0
+wakeup  written=4322812      dropped=0
+exit    written=9825         dropped=0
+   accepted (5423562 switches, 121 MiB compressed)
+[5/25] b5-periodic-200
+temperature gate: 48.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 42.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-periodic-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=414158       dropped=0
+waking  written=106371       dropped=0
+wakeup  written=106433       dropped=0
+exit    written=65           dropped=0
+   accepted (414158 switches, 9 MiB compressed)
+[6/25] b5-compile-200
+temperature gate: 53.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 342.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-compile-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=323914       dropped=0
+waking  written=38819        dropped=0
+wakeup  written=40436        dropped=0
+exit    written=1613         dropped=0
+   accepted (323914 switches, 6 MiB compressed)
+[7/25] b5-compile-50
+temperature gate: 52.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 338.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-compile-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=109697       dropped=0
+waking  written=51830        dropped=0
+wakeup  written=55140        dropped=0
+exit    written=3312         dropped=0
+   accepted (109697 switches, 2 MiB compressed)
+[8/25] b5-request-response-100
+temperature gate: 47.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 36.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-request-response-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=744012       dropped=0
+waking  written=378303       dropped=0
+wakeup  written=378330       dropped=0
+exit    written=29           dropped=0
+   accepted (744012 switches, 17 MiB compressed)
+[9/25] b5-message-passing-150
+temperature gate: 48.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 34.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-message-passing-150/procwatch/ ... Ctrl+C to stop
+
+switch  written=2442421      dropped=0
+waking  written=1512176      dropped=0
+wakeup  written=1518968      dropped=0
+exit    written=6786         dropped=0
+   accepted (2442421 switches, 54 MiB compressed)
+[10/25] b5-periodic-50
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 46.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-periodic-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=351263       dropped=0
+waking  written=175775       dropped=0
+wakeup  written=175822       dropped=0
+exit    written=49           dropped=0
+   accepted (351263 switches, 7 MiB compressed)
+[11/25] b5-request-response-50
+temperature gate: 43.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 22.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-request-response-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=604332       dropped=0
+waking  written=377818       dropped=0
+wakeup  written=377843       dropped=0
+exit    written=28           dropped=0
+   accepted (604332 switches, 15 MiB compressed)
+[12/25] b5-interactive-150
+temperature gate: 42.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 10.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-interactive-150/procwatch/ ... Ctrl+C to stop
+
+switch  written=706260       dropped=0
+waking  written=336958       dropped=0
+wakeup  written=337438       dropped=0
+exit    written=477          dropped=0
+   accepted (706260 switches, 18 MiB compressed)
+[13/25] b5-interactive-100
+temperature gate: 48.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 24.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-interactive-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=627099       dropped=0
+waking  written=374380       dropped=0
+wakeup  written=374877       dropped=0
+exit    written=494          dropped=0
+   accepted (627099 switches, 17 MiB compressed)
+[14/25] b5-request-response-150
+temperature gate: 44.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 30.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-request-response-150/procwatch/ ... Ctrl+C to stop
+
+switch  written=799572       dropped=0
+waking  written=383482       dropped=0
+wakeup  written=383514       dropped=0
+exit    written=37           dropped=0
+   accepted (799572 switches, 19 MiB compressed)
+[15/25] b5-periodic-100
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 38.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-periodic-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=239609       dropped=0
+waking  written=135350       dropped=0
+wakeup  written=135404       dropped=0
+exit    written=58           dropped=0
+   accepted (239609 switches, 7 MiB compressed)
+[16/25] b5-mixed-nobg
+temperature gate: 52.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 352.2 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-mixed-nobg/procwatch/ ... Ctrl+C to stop
+
+switch  written=1432672      dropped=0
+waking  written=832617       dropped=0
+wakeup  written=836165       dropped=0
+exit    written=3542         dropped=0
+   accepted (1432672 switches, 37 MiB compressed)
+[17/25] b5-request-response-200
+temperature gate: 47.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 28.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-request-response-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=817126       dropped=0
+waking  written=381035       dropped=0
+wakeup  written=381076       dropped=0
+exit    written=43           dropped=0
+   accepted (817126 switches, 20 MiB compressed)
+[18/25] b5-io-150
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 44.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-io-150/procwatch/ ... Ctrl+C to stop
+
+switch  written=7943120      dropped=0
+waking  written=4414062      dropped=0
+wakeup  written=4414096      dropped=0
+exit    written=41           dropped=0
+   accepted (7943120 switches, 187 MiB compressed)
+[19/25] b5-message-passing-200
+temperature gate: 45.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 28.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-message-passing-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=3505610      dropped=0
+waking  written=2165345      dropped=0
+wakeup  written=2170603      dropped=0
+exit    written=5253         dropped=0
+   accepted (3505610 switches, 75 MiB compressed)
+[20/25] b5-message-passing-50
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 46.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-message-passing-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=11023604     dropped=0
+waking  written=5608118      dropped=0
+wakeup  written=5620490      dropped=0
+exit    written=12375        dropped=0
+   accepted (11023604 switches, 169 MiB compressed)
+[21/25] b5-periodic-150
+temperature gate: 45.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 28.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-periodic-150/procwatch/ ... Ctrl+C to stop
+
+switch  written=357170       dropped=0
+waking  written=113254       dropped=0
+wakeup  written=113313       dropped=0
+exit    written=62           dropped=0
+   accepted (357170 switches, 8 MiB compressed)
+[22/25] b5-io-100
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 39.0 °C after 48.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-io-100/procwatch/ ... Ctrl+C to stop
+
+switch  written=6032449      dropped=0
+waking  written=4210804      dropped=0
+wakeup  written=4210835      dropped=0
+exit    written=32           dropped=0
+   accepted (6032449 switches, 165 MiB compressed)
+[23/25] b5-interactive-200
+temperature gate: 50.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 46.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-interactive-200/procwatch/ ... Ctrl+C to stop
+
+switch  written=713540       dropped=0
+waking  written=295172       dropped=0
+wakeup  written=295647       dropped=0
+exit    written=468          dropped=0
+   accepted (713540 switches, 18 MiB compressed)
+[24/25] b5-io-50
+temperature gate: 46.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 34.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-io-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=10965891     dropped=0
+waking  written=5531550      dropped=0
+wakeup  written=5531579      dropped=0
+exit    written=31           dropped=0
+   accepted (10965891 switches, 219 MiB compressed)
+[25/25] b5-interactive-50
+temperature gate: 48.0 °C > 40 °C, waiting to cool...
+temperature gate: 40.0 °C after 42.0 s
+procwatch: recording to /home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-interactive-50/procwatch/ ... Ctrl+C to stop
+
+switch  written=821016       dropped=0
+waking  written=420467       dropped=0
+wakeup  written=420978       dropped=0
+exit    written=509          dropped=0
+   accepted (821016 switches, 18 MiB compressed)
+done: 25 accepted, 0 rejected
+18 captures of 90 s -> /home/mrmojo/ml-sched-v2/runs/dataset-v1
+  b2-message-passing-100           family message-passing   level 100 %  stress-ng workers  6  (train)
+  b2-request-response-50           family request-response  level 50 %   stress-ng workers  2  (train)
+  b2-request-response-200          family request-response  level 200 %  stress-ng workers 14  (train)
+  b2-message-passing-200           family message-passing   level 200 %  stress-ng workers 14  (train)
+  b2-compile-200                   family compile           level 200 %  stress-ng workers 14  (train)
+  b2-periodic-50                   family periodic          level 50 %   stress-ng workers  2  (train)
+  b2-io-50                         family io                level 50 %   stress-ng workers  2  (train)
+  b2-compile-50                    family compile           level 50 %   stress-ng workers  2  (train)
+  b2-periodic-100                  family periodic          level 100 %  stress-ng workers  6  (train)
+  b2-message-passing-50            family message-passing   level 50 %   stress-ng workers  2  (train)
+  b2-interactive-200               family interactive       level 200 %  stress-ng workers 14  (train)
+  b2-interactive-50                family interactive       level 50 %   stress-ng workers  2  (train)
+  b2-request-response-100          family request-response  level 100 %  stress-ng workers  6  (train)
+  b2-io-200                        family io                level 200 %  stress-ng workers 14  (train)
+  b2-periodic-200                  family periodic          level 200 %  stress-ng workers 14  (train)
+  b2-compile-100                   family compile           level 100 %  stress-ng workers  6  (train)
+  b2-io-100                        family io                level 100 %  stress-ng workers  6  (train)
+  b2-interactive-100               family interactive       level 100 %  stress-ng workers  6  (train)
+[1/18] b2-message-passing-100: already accepted, skipped
+[2/18] b2-request-response-50: already accepted, skipped
+[3/18] b2-request-response-200: already accepted, skipped
+[4/18] b2-message-passing-200: already accepted, skipped
+[5/18] b2-compile-200: already accepted, skipped
+[6/18] b2-periodic-50: already accepted, skipped
+[7/18] b2-io-50: already accepted, skipped
+[8/18] b2-compile-50: already accepted, skipped
+[9/18] b2-periodic-100: already accepted, skipped
+[10/18] b2-message-passing-50: already accepted, skipped
+[11/18] b2-interactive-200: already accepted, skipped
+[12/18] b2-interactive-50: already accepted, skipped
+[13/18] b2-request-response-100: already accepted, skipped
+[14/18] b2-io-200: already accepted, skipped
+[15/18] b2-periodic-200: already accepted, skipped
+[16/18] b2-compile-100: already accepted, skipped
+[17/18] b2-io-100: already accepted, skipped
+[18/18] b2-interactive-100: already accepted, skipped
+done: 0 accepted, 0 rejected
+18 captures of 90 s -> /home/mrmojo/ml-sched-v2/runs/dataset-v1
+  b3-periodic-100                  family periodic          level 100 %  stress-ng workers  6  (train)
+  b3-message-passing-50            family message-passing   level 50 %   stress-ng workers  2  (train)
+  b3-periodic-200                  family periodic          level 200 %  stress-ng workers 14  (train)
+  b3-message-passing-100           family message-passing   level 100 %  stress-ng workers  6  (train)
+  b3-request-response-100          family request-response  level 100 %  stress-ng workers  6  (train)
+  b3-request-response-50           family request-response  level 50 %   stress-ng workers  2  (train)
+  b3-io-200                        family io                level 200 %  stress-ng workers 14  (train)
+  b3-request-response-200          family request-response  level 200 %  stress-ng workers 14  (train)
+  b3-periodic-50                   family periodic          level 50 %   stress-ng workers  2  (train)
+  b3-compile-50                    family compile           level 50 %   stress-ng workers  2  (train)
+  b3-io-50                         family io                level 50 %   stress-ng workers  2  (train)
+  b3-compile-200                   family compile           level 200 %  stress-ng workers 14  (train)
+  b3-io-100                        family io                level 100 %  stress-ng workers  6  (train)
+  b3-interactive-200               family interactive       level 200 %  stress-ng workers 14  (train)
+  b3-interactive-100               family interactive       level 100 %  stress-ng workers  6  (train)
+  b3-compile-100                   family compile           level 100 %  stress-ng workers  6  (train)
+  b3-message-passing-200           family message-passing   level 200 %  stress-ng workers 14  (train)
+  b3-interactive-50                family interactive       level 50 %   stress-ng workers  2  (train)
+[1/18] b3-periodic-100: already accepted, skipped
+[2/18] b3-message-passing-50: already accepted, skipped
+[3/18] b3-periodic-200: already accepted, skipped
+[4/18] b3-message-passing-100: already accepted, skipped
+[5/18] b3-request-response-100: already accepted, skipped
+[6/18] b3-request-response-50: already accepted, skipped
+[7/18] b3-io-200: already accepted, skipped
+[8/18] b3-request-response-200: already accepted, skipped
+[9/18] b3-periodic-50: already accepted, skipped
+[10/18] b3-compile-50: already accepted, skipped
+[11/18] b3-io-50: already accepted, skipped
+[12/18] b3-compile-200: already accepted, skipped
+[13/18] b3-io-100: already accepted, skipped
+[14/18] b3-interactive-200: already accepted, skipped
+[15/18] b3-interactive-100: already accepted, skipped
+[16/18] b3-compile-100: already accepted, skipped
+[17/18] b3-message-passing-200: already accepted, skipped
+[18/18] b3-interactive-50: already accepted, skipped
+done: 0 accepted, 0 rejected
+18 captures of 90 s -> /home/mrmojo/ml-sched-v2/runs/dataset-v1
+  b4-compile-100                   family compile           level 100 %  stress-ng workers  6  (val)
+  b4-compile-200                   family compile           level 200 %  stress-ng workers 14  (val)
+  b4-message-passing-200           family message-passing   level 200 %  stress-ng workers 14  (val)
+  b4-interactive-50                family interactive       level 50 %   stress-ng workers  2  (val)
+  b4-periodic-100                  family periodic          level 100 %  stress-ng workers  6  (val)
+  b4-request-response-100          family request-response  level 100 %  stress-ng workers  6  (val)
+  b4-message-passing-50            family message-passing   level 50 %   stress-ng workers  2  (val)
+  b4-message-passing-100           family message-passing   level 100 %  stress-ng workers  6  (val)
+  b4-periodic-200                  family periodic          level 200 %  stress-ng workers 14  (val)
+  b4-periodic-50                   family periodic          level 50 %   stress-ng workers  2  (val)
+  b4-request-response-200          family request-response  level 200 %  stress-ng workers 14  (val)
+  b4-interactive-100               family interactive       level 100 %  stress-ng workers  6  (val)
+  b4-io-200                        family io                level 200 %  stress-ng workers 14  (val)
+  b4-interactive-200               family interactive       level 200 %  stress-ng workers 14  (val)
+  b4-io-50                         family io                level 50 %   stress-ng workers  2  (val)
+  b4-compile-50                    family compile           level 50 %   stress-ng workers  2  (val)
+  b4-request-response-50           family request-response  level 50 %   stress-ng workers  2  (val)
+  b4-io-100                        family io                level 100 %  stress-ng workers  6  (val)
+[1/18] b4-compile-100: already accepted, skipped
+[2/18] b4-compile-200: already accepted, skipped
+[3/18] b4-message-passing-200: already accepted, skipped
+[4/18] b4-interactive-50: already accepted, skipped
+[5/18] b4-periodic-100: already accepted, skipped
+[6/18] b4-request-response-100: already accepted, skipped
+[7/18] b4-message-passing-50: already accepted, skipped
+[8/18] b4-message-passing-100: already accepted, skipped
+[9/18] b4-periodic-200: already accepted, skipped
+[10/18] b4-periodic-50: already accepted, skipped
+[11/18] b4-request-response-200: already accepted, skipped
+[12/18] b4-interactive-100: already accepted, skipped
+[13/18] b4-io-200: already accepted, skipped
+[14/18] b4-interactive-200: already accepted, skipped
+[15/18] b4-io-50: already accepted, skipped
+[16/18] b4-compile-50: already accepted, skipped
+[17/18] b4-request-response-50: already accepted, skipped
+[18/18] b4-io-100: already accepted, skipped
+done: 0 accepted, 0 rejected
+25 captures of 90 s -> /home/mrmojo/ml-sched-v2/runs/dataset-v1
+  b5-compile-100                   family compile           level 100 %  stress-ng workers  6  (test)
+  b5-io-200                        family io                level 200 %  stress-ng workers 14  (test)
+  b5-compile-150                   family compile           level 150 %  stress-ng workers 10  (test-unseen)
+  b5-message-passing-100           family message-passing   level 100 %  stress-ng workers  6  (test)
+  b5-periodic-200                  family periodic          level 200 %  stress-ng workers 14  (test)
+  b5-compile-200                   family compile           level 200 %  stress-ng workers 14  (test)
+  b5-compile-50                    family compile           level 50 %   stress-ng workers  2  (test)
+  b5-request-response-100          family request-response  level 100 %  stress-ng workers  6  (test)
+  b5-message-passing-150           family message-passing   level 150 %  stress-ng workers 10  (test-unseen)
+  b5-periodic-50                   family periodic          level 50 %   stress-ng workers  2  (test)
+  b5-request-response-50           family request-response  level 50 %   stress-ng workers  2  (test)
+  b5-interactive-150               family interactive       level 150 %  stress-ng workers 10  (test-unseen)
+  b5-interactive-100               family interactive       level 100 %  stress-ng workers  6  (test)
+  b5-request-response-150          family request-response  level 150 %  stress-ng workers 10  (test-unseen)
+  b5-periodic-100                  family periodic          level 100 %  stress-ng workers  6  (test)
+  b5-mixed-nobg                    family mixed             level -      stress-ng workers  0  (test-unseen)
+  b5-request-response-200          family request-response  level 200 %  stress-ng workers 14  (test)
+  b5-io-150                        family io                level 150 %  stress-ng workers 10  (test-unseen)
+  b5-message-passing-200           family message-passing   level 200 %  stress-ng workers 14  (test)
+  b5-message-passing-50            family message-passing   level 50 %   stress-ng workers  2  (test)
+  b5-periodic-150                  family periodic          level 150 %  stress-ng workers 10  (test-unseen)
+  b5-io-100                        family io                level 100 %  stress-ng workers  6  (test)
+  b5-interactive-200               family interactive       level 200 %  stress-ng workers 14  (test)
+  b5-io-50                         family io                level 50 %   stress-ng workers  2  (test)
+  b5-interactive-50                family interactive       level 50 %   stress-ng workers  2  (test)
+[1/25] b5-compile-100: already accepted, skipped
+[2/25] b5-io-200: already accepted, skipped
+[3/25] b5-compile-150: already accepted, skipped
+[4/25] b5-message-passing-100: already accepted, skipped
+[5/25] b5-periodic-200: already accepted, skipped
+[6/25] b5-compile-200: already accepted, skipped
+[7/25] b5-compile-50: already accepted, skipped
+[8/25] b5-request-response-100: already accepted, skipped
+[9/25] b5-message-passing-150: already accepted, skipped
+[10/25] b5-periodic-50: already accepted, skipped
+[11/25] b5-request-response-50: already accepted, skipped
+[12/25] b5-interactive-150: already accepted, skipped
+[13/25] b5-interactive-100: already accepted, skipped
+[14/25] b5-request-response-150: already accepted, skipped
+[15/25] b5-periodic-100: already accepted, skipped
+[16/25] b5-mixed-nobg: already accepted, skipped
+[17/25] b5-request-response-200: already accepted, skipped
+[18/25] b5-io-150: already accepted, skipped
+[19/25] b5-message-passing-200: already accepted, skipped
+[20/25] b5-message-passing-50: already accepted, skipped
+[21/25] b5-periodic-150: already accepted, skipped
+[22/25] b5-io-100: already accepted, skipped
+[23/25] b5-interactive-200: already accepted, skipped
+[24/25] b5-io-50: already accepted, skipped
+[25/25] b5-interactive-50: already accepted, skipped
+done: 0 accepted, 0 rejected

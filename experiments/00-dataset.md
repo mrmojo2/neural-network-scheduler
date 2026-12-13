@@ -313,6 +313,18 @@ after the compile tree was restored and caches dropped. From then on the
 check re-measures for up to 30 s while above the limit (`busy_waited_s` in
 system.json); something that keeps running still fails.
 
+Block 2 finished (18/18). **Blocks 3-5** ran overnight, 2026-12-11 to
+2026-12-12, 00:54 (log: `runs/dataset-v1/overnight.log`), with a second
+pass over all blocks to retry anything left: none was needed.
+
+**Collection complete: 97 of 97 planned captures accepted, exactly one per
+cell** (blocks 1-4: 18 each; block 5: 25, including the 150 % cells and
+`b5-mixed-nobg`). None forced or throttled; every capture started at or
+below 40 °C. One rejected capture is kept as a record (`b1-io-200`,
+re-captured as `b1-io-200-r2`). Block 1's other 17 captures ran procwatch
+at nice 0, all later ones at nice -10. 5.9 GB of compressed traces. Still
+to do: the desktop capture (test only).
+
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,
 censored share, burst distribution; filled in after the collection)

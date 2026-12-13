@@ -1,0 +1,142 @@
+{
+ "id": "b5-mixed-nobg",
+ "dataset": "dataset-v1",
+ "family": "mixed",
+ "level": null,
+ "stress_workers": 0,
+ "seed": 1692445697,
+ "duration_s": 90,
+ "block": 5,
+ "role": "test-unseen",
+ "order_index": 15,
+ "order": [
+  "b5-compile-100",
+  "b5-io-200",
+  "b5-compile-150",
+  "b5-message-passing-100",
+  "b5-periodic-200",
+  "b5-compile-200",
+  "b5-compile-50",
+  "b5-request-response-100",
+  "b5-message-passing-150",
+  "b5-periodic-50",
+  "b5-request-response-50",
+  "b5-interactive-150",
+  "b5-interactive-100",
+  "b5-request-response-150",
+  "b5-periodic-100",
+  "b5-mixed-nobg",
+  "b5-request-response-200",
+  "b5-io-150",
+  "b5-message-passing-200",
+  "b5-message-passing-50",
+  "b5-periodic-150",
+  "b5-io-100",
+  "b5-interactive-200",
+  "b5-io-50",
+  "b5-interactive-50"
+ ],
+ "params": {
+  "periodic_threads": 4,
+  "periodic_util": 1.5,
+  "schbench_message_threads": 2,
+  "schbench_workers": 4,
+  "schbench_rps": 4000,
+  "schbench_operations": 2,
+  "schbench_footprint_kb": 64,
+  "make_jobs": 2,
+  "messaging_groups": 1,
+  "messaging_loops": 40,
+  "pipe_loops": 20000,
+  "messaging_pause_s": 0.05,
+  "fio_jobs": 8,
+  "aquarium_fish": 1000,
+  "aquarium_vsync": true
+ },
+ "versions": {
+  "stress-ng": "stress-ng, version 0.22.02 (gcc 16.2.1, x86_64 Linux 7.3.5-arch1-1)",
+  "perf": "perf version 7.3.4-1",
+  "fio": "fio-3.43",
+  "mpv": "mpv v0.42.0 Copyright \u00a9 2000-2026 mpv/MPlayer/mplayer2 projects",
+  "chromium": "Chromium 158.0.8127.36 Arch Linux",
+  "schbench": "/usr/bin/schbench",
+  "gcc": "gcc (GCC) 16.2.1 20260810"
+ },
+ "binutils_src_sha256": "36cc4af7adf6598cfbe0863505338c2ae3fa533afc5b6e6d2508aa810b64ed5c",
+ "started": "2026-12-12T00:30:45",
+ "status": "accepted",
+ "procwatch_nice": -10,
+ "foreground": [
+  {
+   "name": "make",
+   "pid": 211407,
+   "cmd": [
+    "make",
+    "-j2",
+    "-k"
+   ],
+   "cwd": "/home/mrmojo/ml-sched-v2/work/binutils-build"
+  },
+  {
+   "name": "schbench",
+   "pid": 211408,
+   "cmd": [
+    "schbench",
+    "-m",
+    "2",
+    "-t",
+    "4",
+    "-R",
+    "4000",
+    "-n",
+    "2",
+    "-F",
+    "64",
+    "-r",
+    "100"
+   ],
+   "cwd": null
+  },
+  {
+   "name": "aquarium-server",
+   "pid": 211414,
+   "cmd": [
+    "/usr/bin/python3",
+    "/home/mrmojo/ml-sched-v2/benchmark/aquarium/server.py",
+    "--port",
+    "8125",
+    "--frames",
+    "/home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-mixed-nobg/aquarium_frames.txt"
+   ],
+   "cwd": null
+  },
+  {
+   "name": "chromium",
+   "pid": 211557,
+   "cmd": [
+    "/usr/bin/chromium",
+    "--user-data-dir=/home/mrmojo/ml-sched-v2/runs/dataset-v1/b5-mixed-nobg/.chromium-profile",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--password-store=basic",
+    "--ozone-platform-hint=auto",
+    "--disable-background-timer-throttling",
+    "--disable-backgrounding-occluded-windows",
+    "--disable-renderer-backgrounding",
+    "--window-size=1280,720",
+    "--window-position=0,0",
+    "--app=http://127.0.0.1:8125/aquarium/aquarium.html?numFish=1000"
+   ],
+   "cwd": null
+  }
+ ],
+ "background": [],
+ "ended": "2026-12-12T00:32:45",
+ "procwatch": {
+  "duration_s": "119.669",
+  "events_switch": "1432672",
+  "events_waking": "832617",
+  "events_wakeup": "836165"
+ },
+ "reasons": []
+}
