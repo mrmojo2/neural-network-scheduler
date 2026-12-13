@@ -1,0 +1,291 @@
+{
+ "capture_wakeups": 383525,
+ "module_predictions": 382289,
+ "matched": 382286,
+ "matched_share": 0.9967694413662734,
+ "inputs": {
+  "log2_nr_running": {
+   "within": 0.999160314528913,
+   "max_abs_diff": 1.0,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 11000,
+     "comm": "QDBusConnection",
+     "event_ts": 26742100155594,
+     "log2_nr_running": 1.0,
+     "q_log2_nr_running": 0.0
+    },
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26742172913502,
+     "log2_nr_running": 0.0,
+     "q_log2_nr_running": 1.0
+    },
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26742182025275,
+     "log2_nr_running": 0.0,
+     "q_log2_nr_running": 1.0
+    }
+   ]
+  },
+  "log2_sleep": {
+   "within": 0.9999502989908079,
+   "max_abs_diff": 6.7281389236450195,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 11037,
+     "comm": "fio",
+     "event_ts": 26745264414302,
+     "log2_sleep": 16.303781509399414,
+     "q_log2_sleep": 16.23828125
+    },
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26748623741738,
+     "log2_sleep": 16.660303115844727,
+     "q_log2_sleep": 16.625
+    },
+    {
+     "pid": 11037,
+     "comm": "fio",
+     "event_ts": 26748720267264,
+     "log2_sleep": 16.6151123046875,
+     "q_log2_sleep": 16.6484375
+    }
+   ]
+  },
+  "has_sleep": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "is_new": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "has_waker": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "waker_same_tgid": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "waker_idle": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "log2_weight": {
+   "within": 1.0,
+   "max_abs_diff": 0.0006406307220458984,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "is_batch": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "is_idle_policy": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "has_hist": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  },
+  "log2_hist_n": {
+   "within": 1.0,
+   "max_abs_diff": 0.0073108673095703125,
+   "tolerance": 0.03,
+   "examples": []
+  },
+  "log2_prev1": {
+   "within": 0.999952914833397,
+   "max_abs_diff": 1.3281230926513672,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 11007,
+     "comm": "schbench",
+     "event_ts": 26743455437518,
+     "log2_prev1": 13.19690990447998,
+     "q_log2_prev1": 13.53125
+    },
+    {
+     "pid": 11037,
+     "comm": "fio",
+     "event_ts": 26745264414302,
+     "log2_prev1": 14.374427795410156,
+     "q_log2_prev1": 14.60546875
+    },
+    {
+     "pid": 11037,
+     "comm": "fio",
+     "event_ts": 26748123999812,
+     "log2_prev1": 14.463460922241211,
+     "q_log2_prev1": 14.6796875
+    }
+   ]
+  },
+  "log2_prev2": {
+   "within": 0.999952914833397,
+   "max_abs_diff": 0.673370361328125,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 11007,
+     "comm": "schbench",
+     "event_ts": 26743455603305,
+     "log2_prev2": 13.19690990447998,
+     "q_log2_prev2": 13.53125
+    },
+    {
+     "pid": 11037,
+     "comm": "fio",
+     "event_ts": 26745264514312,
+     "log2_prev2": 14.374427795410156,
+     "q_log2_prev2": 14.60546875
+    },
+    {
+     "pid": 11037,
+     "comm": "fio",
+     "event_ts": 26748124113201,
+     "log2_prev2": 14.463460922241211,
+     "q_log2_prev2": 14.6796875
+    }
+   ]
+  },
+  "log2_prev3": {
+   "within": 0.999952914833397,
+   "max_abs_diff": 9.286706924438477,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 11007,
+     "comm": "schbench",
+     "event_ts": 26743455769878,
+     "log2_prev3": 13.19690990447998,
+     "q_log2_prev3": 13.53125
+    },
+    {
+     "pid": 11037,
+     "comm": "fio",
+     "event_ts": 26745264612244,
+     "log2_prev3": 14.374427795410156,
+     "q_log2_prev3": 14.60546875
+    },
+    {
+     "pid": 11037,
+     "comm": "fio",
+     "event_ts": 26748124229017,
+     "log2_prev3": 14.463460922241211,
+     "q_log2_prev3": 14.6796875
+    }
+   ]
+  },
+  "log2_ewma_fast": {
+   "within": 0.9999973841574109,
+   "max_abs_diff": 0.9891395568847656,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26787578227500,
+     "log2_ewma_fast": 22.202266693115234,
+     "q_log2_ewma_fast": 23.19140625
+    }
+   ]
+  },
+  "log2_ewma_slow": {
+   "within": 0.9999973841574109,
+   "max_abs_diff": 0.1892986297607422,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26787578227500,
+     "log2_ewma_slow": 22.756013870239258,
+     "q_log2_ewma_slow": 22.9453125
+    }
+   ]
+  },
+  "log2_ewma_absdev": {
+   "within": 0.9999973841574109,
+   "max_abs_diff": 0.7329502105712891,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26787578227500,
+     "log2_ewma_absdev": 23.490066528320312,
+     "q_log2_ewma_absdev": 23.5546875
+    }
+   ]
+  },
+  "ewma_preempted": {
+   "within": 1.0,
+   "max_abs_diff": 0.003951728343963623,
+   "tolerance": 0.02,
+   "examples": []
+  },
+  "log2_ewma_sleep": {
+   "within": 0.9998665920279581,
+   "max_abs_diff": 1.1552915573120117,
+   "tolerance": 0.03,
+   "examples": [
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26787578227500,
+     "log2_ewma_sleep": 19.986351013183594,
+     "q_log2_ewma_sleep": 20.171875
+    },
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26787578448491,
+     "log2_ewma_sleep": 19.793750762939453,
+     "q_log2_ewma_sleep": 19.984375
+    },
+    {
+     "pid": 10998,
+     "comm": "cat",
+     "event_ts": 26787578894785,
+     "log2_ewma_sleep": 19.604848861694336,
+     "q_log2_ewma_sleep": 19.79296875
+    }
+   ]
+  },
+  "prev_block_io": {
+   "within": 1.0,
+   "max_abs_diff": 0.0,
+   "tolerance": 0.01,
+   "examples": []
+  }
+ },
+ "pass": true
+}

@@ -334,6 +334,23 @@ more than 10 % of a cell. The metric on the workloads' own processes
 (foreground roles) is reported beside it. For experiment 01's benchmarks
 Baloo should be disabled (`balooctl6 disable`).
 
+## Training and export (2026-12-13)
+
+`train.py --select-size` (`ml/neural_net/models/dataset-v1`): validation
+PRIMARY 8 -> 0.2012, 16 -> 0.2019, 16x16 -> 0.1996, 32x32 -> 0.1913; kept
+**21-8-1** (176 multiply-adds). PRIMARY, BurstNet vs the best baseline:
+test 0.233 vs 0.314, test-150 0.256 vs 0.325, test-mixed 0.308 vs 0.351;
+it beats every baseline on all three. Weak spots: request-response (0.169
+vs prev burst 0.134 on test) and periodic (0.343 vs EWMA 1/8 0.325).
+
+Export: integer vs float 0.002 log2 mean (max 0.026) on 4.4M wakeups, same
+per-family accuracy; test_nn: C and Python identical. **Parity 3**
+(`runs/parity-20261213-185421`, the trained 21-8-1): PASS (99.68 %
+matched, every input >= 99.9 % within tolerance); the network costs **545
+ns per prediction** (32x32: 4.8 us), about 0.03 CPU at the run's ~55k
+predictions/s. Not yet measured: the rest of the module's cost per wakeup
+(input bookkeeping; ~1.8 us with the tracepoint on, from parity 1).
+
 ## Results
 (per capture: enqueues, wakeups, tasks, achieved utilisation and runnable/8,
 censored share, burst distribution; filled in after the collection)
