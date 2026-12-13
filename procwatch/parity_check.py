@@ -89,23 +89,30 @@ def workload(seconds, seed):
     ]
 
 
-def record(seconds, force):
+def record(seconds, force, model=None):
     sys.path.insert(0, str(ROOT / "procwatch"))
     from collect import PROCWATCH, User, kill_session, machine  # noqa: E402
 
     user = User()
     if Path("/sys/module/burstnet").exists():
         sys.exit("burstnet is loaded: unload it first (scheds/burstnet_kmod/burstnet.sh unload)")
-    print("building the module with an untrained model...", flush=True)
-    make_model(user)
+    if model:   # a trained model: the network's real cost per prediction
+        if not (NN / "models" / model / "weights.json").exists():
+            sys.exit(f"no trained model ml/neural_net/models/{model}")
+        print(f"building the module with model {model}...", flush=True)
+        user.run(["make", "-s", "-C", str(KMOD), f"MODEL={model}"])
+    else:
+        print("building the module with an untrained model...", flush=True)
+        make_model(user)
+    model = model or MODEL
 
     out = ROOT / "runs" / f"parity-{datetime.now():%Y%m%d-%H%M%S}"
     machine.begin(out, force=force)
-    config = {"id": out.name, "kind": "parity-check", "seconds": seconds, "model": MODEL,
+    config = {"id": out.name, "kind": "parity-check", "seconds": seconds, "model": model,
               "workload": [{"name": n, "cmd": c} for n, c in workload(seconds, 1)],
               "started": datetime.now().isoformat(timespec="seconds")}
 
-    env = dict(os.environ, BURSTNET_MODEL=MODEL)
+    env = dict(os.environ, BURSTNET_MODEL=model)
     raw = out / "module_trace.txt"
     procs, pw, reader = [], None, None
     # procwatch attaches BEFORE the module loads, so at every tracepoint its
@@ -282,12 +289,14 @@ def main():
     ap.add_argument("--seconds", type=int, default=30)
     ap.add_argument("--analyze", type=Path, help="only analyse a recorded parity run")
     ap.add_argument("--force", action="store_true", help="run even if the machine check fails")
+    ap.add_argument("--model", help="a trained model (ml/neural_net/models/<run>) instead of the "
+                                    "untrained 21-32-32-1: measures that network's cost")
     a = ap.parse_args()
     if a.analyze:
         return analyze(a.analyze)
     if os.geteuid() != 0:
         sys.exit("run with sudo (module, tracefs, procwatch); or --analyze DIR")
-    out, user = record(a.seconds, a.force)
+    out, user = record(a.seconds, a.force, a.model)
     # the analysis needs pandas: run it as the user, in the virtualenv
     return subprocess.run([str(VENV_PY), "-W", "ignore", __file__, "--analyze", str(out)],
                           user=user.uid, group=user.gid, extra_groups=user.groups,
