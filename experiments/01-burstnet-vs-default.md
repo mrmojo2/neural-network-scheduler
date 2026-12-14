@@ -110,9 +110,14 @@ none**; the same rule for B vs C.
 1. ~~`periodic.c` lateness report~~: `-r` (done).
 2. ~~A runner~~: `benchmark/exp01.py` (done).
 3. The compile target: chosen in a short pilot (about 60-120 s at -j2).
-4. **Live smoke test of B and C**: the module has only run in dry-run
-   mode. A few minutes live with the desktop in use; check that it stays
-   responsive and the kernel log stays clean.
+4. ~~Live smoke test~~ (done 2026-12-14, B only, model dataset-v1): 276 s
+   live with the desktop in use (browser, a page full of GIFs). The desktop
+   stayed smooth by feel; the kernel log showed only the load and unload
+   lines (517 tasks set back to the default request); pool_full 0.
+   1,442,374 predictions (about 5,200/s), 617 ns each, so 0.32 % of one CPU.
+   Requests set: 94.7 % < 0.5 ms, 4.5 % 0.5–2 ms, 0.56 % 2–6 ms,
+   0.31 % >= 6 ms. C was not tried live; it uses the same code path with a
+   fixed clamp, and the pilot block runs it.
 5. A pilot: one block, to check every metric is parsed and the run time.
 
 ## Results
