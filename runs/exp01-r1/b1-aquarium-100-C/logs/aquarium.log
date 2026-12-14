@@ -1,0 +1,8 @@
+Authorization required, but no authorization protocol specified
+
+Authorization required, but no authorization protocol specified
+
+[26697:26697:1214/101928.966879:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1793] vaInitialize failed: unknown libva error
+[26653:26653:1214/102010.595573:ERROR:content/common/zygote/zygote_communication_linux.cc:318] Failed to send GetTerminationStatus message to zygote: Broken pipe (32)
+[1214/102010.632794:ERROR:third_party/crashpad/crashpad/snapshot/elf/elf_dynamic_array_reader.h:64] tag not found
+[1214/102010.633933:ERROR:third_party/crashpad/crashpad/snapshot/elf/elf_dynamic_array_reader.h:64] tag not found

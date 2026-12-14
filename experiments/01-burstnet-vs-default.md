@@ -109,7 +109,9 @@ none**; the same rule for B vs C.
 
 1. ~~`periodic.c` lateness report~~: `-r` (done).
 2. ~~A runner~~: `benchmark/exp01.py` (done).
-3. The compile target: chosen in a short pilot (about 60-120 s at -j2).
+3. ~~The compile target~~: `all-bfd` kept. In the pilot block it took
+   64 s at 100 % and 131 s at 200 % (slightly over the 120 s aimed at;
+   kept, as the 200 % runs still fit the schedule).
 4. ~~Live smoke test~~ (done 2026-12-14, B only, model dataset-v1): 276 s
    live with the desktop in use (browser, a page full of GIFs). The desktop
    stayed smooth by feel; the kernel log showed only the load and unload
@@ -118,7 +120,25 @@ none**; the same rule for B vs C.
    Requests set: 94.7 % < 0.5 ms, 4.5 % 0.5–2 ms, 0.56 % 2–6 ms,
    0.31 % >= 6 ms. C was not tried live; it uses the same code path with a
    fixed clamp, and the pilot block runs it.
-5. A pilot: one block, to check every metric is parsed and the run time.
+5. ~~A pilot~~: block 1 (2026-12-14, 09:36-10:27, commit f267c42, tree
+   clean). All 32 runs accepted, every metric parsed, no throttling;
+   temperature-gate waits 0-46 s, busy check 2 s each. **51 minutes per
+   block**, not the 75-85 estimated: the full round is about 4.3 h.
+   Nothing in the runner was changed afterwards, so block 1 counts as the
+   first of the five blocks.
+
+   Notes from the pilot (one repetition, not results):
+   - `config.json` `params` holds the dataset's collection parameters
+     (e.g. `schbench_rps` 4000); the arguments actually used are in its
+     `schbench` and `compile_target` fields. Left as is, so all blocks run
+     the same code.
+   - With B and C, context switches/s rise 1.5-4x (the requests are
+     mostly below 2.8 ms), as expected.
+   - The module costs 680-870 ns per prediction under load.
+   - Periodic: wake lateness p99 falls a lot with B and C, but the share
+     of periods missed (a guard metric) rises at 200 % (A 0.28, B 0.43,
+     C 0.38): threads start sooner but are preempted more within their
+     compute. The verdict rule already counts this as "hurts" if it holds.
 
 ## Results
 
