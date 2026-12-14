@@ -200,6 +200,32 @@ at once (its lateness is about 0), so more misses add near-zero lateness
 values. This shifts the p99 only slightly (at 40 % misses the p99 becomes
 roughly the p98 of the real wakeups) and cannot explain a 4x drop.
 
+### Check of the hypothesis in finding 4 (2026-12-14)
+
+`benchmark/check_requests.py` (runs/check-requests-20261214-142432): 200 %
+background plus the periodic workload, se.slice of every thread read once a
+second for 15 s, under A', B and C.
+
+- A': every thread 2.8 ms; C: every thread 0.25 ms (sanity checks pass).
+- B, stress-ng workers: each keeps one value for the whole run (set once,
+  at birth, as supposed), but the values are mostly short: median 0.29 ms
+  (12 of 14 workers 0.25-0.61 ms, 2 at 1.87 ms). **The hypothesis is
+  mostly wrong**: the background is nearly as short under B as under C.
+- B, periodic threads: median 1.8 ms, up to 12.0 ms. The network predicts
+  long requests for the periodic threads, correctly: their bursts are long.
+
+Revised explanation: in EEVDF the request also sets the virtual deadline
+(eligible time + request / weight), so a task with a longer request is
+picked later after it wakes. B gives the periodic threads long requests
+because their bursts are long, so they wait longer than under C, where
+everything is 0.25 ms. An accurate prediction of a long burst is a
+latency penalty for that task. The same mechanism explains aquarium going
+the other way: longer requests for the render threads mean fewer
+preemptions, so B keeps more fps than C.
+
+Figures: `experiments/figures/` (made by `tools/plot_results.py`;
+predicted-vs-actual reads `ml/neural_net/dump_predictions.py`'s output).
+
 ## What the round suggests for the full round (to decide)
 
 - The 21-8-1 network does not beat the default by the fixed rule; its

@@ -1,0 +1,210 @@
+{
+ "level": 200,
+ "stress_workers": 14,
+ "model": "dataset-v1",
+ "sample_s": 15,
+ "treatments": {
+  "Ap": {
+   "params": [
+    "dry_run=1"
+   ],
+   "stress_ng": {
+    "stress-ng": {
+     "n": 15,
+     "min_ms": 2.8,
+     "median_ms": 2.8,
+     "max_ms": 2.8,
+     "most_common_ms": [
+      [
+       2.8,
+       15
+      ]
+     ]
+    },
+    "stress-ng-cpu": {
+     "n": 210,
+     "min_ms": 2.8,
+     "median_ms": 2.8,
+     "max_ms": 2.8,
+     "most_common_ms": [
+      [
+       2.8,
+       210
+      ]
+     ]
+    }
+   },
+   "periodic": {
+    "periodic": {
+     "n": 75,
+     "min_ms": 2.8,
+     "median_ms": 2.8,
+     "max_ms": 2.8,
+     "most_common_ms": [
+      [
+       2.8,
+       75
+      ]
+     ]
+    }
+   },
+   "module_delta": {
+    "predictions": 21928,
+    "set_at_waking": 0,
+    "set_at_switch": 0,
+    "inference_ns_total": 15584710,
+    "requests_lt0.5_lt2_lt6_ge6ms": [
+     12865,
+     7540,
+     1306,
+     217
+    ]
+   }
+  },
+  "B": {
+   "params": [],
+   "stress_ng": {
+    "stress-ng": {
+     "n": 15,
+     "min_ms": 1.806992,
+     "median_ms": 1.806992,
+     "max_ms": 1.806992,
+     "most_common_ms": [
+      [
+       1.807,
+       15
+      ]
+     ]
+    },
+    "stress-ng-cpu": {
+     "n": 210,
+     "min_ms": 0.25103,
+     "median_ms": 0.290552,
+     "max_ms": 1.866672,
+     "most_common_ms": [
+      [
+       0.291,
+       45
+      ],
+      [
+       0.253,
+       30
+      ],
+      [
+       1.867,
+       30
+      ],
+      [
+       0.607,
+       15
+      ],
+      [
+       0.608,
+       15
+      ]
+     ]
+    }
+   },
+   "periodic": {
+    "periodic": {
+     "n": 75,
+     "min_ms": 0.25,
+     "median_ms": 1.806992,
+     "max_ms": 11.992448,
+     "most_common_ms": [
+      [
+       1.807,
+       15
+      ],
+      [
+       11.992,
+       5
+      ],
+      [
+       0.25,
+       3
+      ],
+      [
+       1.04,
+       1
+      ],
+      [
+       2.226,
+       1
+      ]
+     ]
+    }
+   },
+   "module_delta": {
+    "predictions": 19366,
+    "set_at_waking": 17167,
+    "set_at_switch": 2199,
+    "inference_ns_total": 13728868,
+    "requests_lt0.5_lt2_lt6_ge6ms": [
+     13285,
+     4665,
+     1098,
+     318
+    ]
+   }
+  },
+  "C": {
+   "params": [
+    "min_us=250",
+    "max_us=250"
+   ],
+   "stress_ng": {
+    "stress-ng": {
+     "n": 15,
+     "min_ms": 0.25,
+     "median_ms": 0.25,
+     "max_ms": 0.25,
+     "most_common_ms": [
+      [
+       0.25,
+       15
+      ]
+     ]
+    },
+    "stress-ng-cpu": {
+     "n": 210,
+     "min_ms": 0.25,
+     "median_ms": 0.25,
+     "max_ms": 0.25,
+     "most_common_ms": [
+      [
+       0.25,
+       210
+      ]
+     ]
+    }
+   },
+   "periodic": {
+    "periodic": {
+     "n": 75,
+     "min_ms": 0.25,
+     "median_ms": 0.25,
+     "max_ms": 0.25,
+     "most_common_ms": [
+      [
+       0.25,
+       75
+      ]
+     ]
+    }
+   },
+   "module_delta": {
+    "predictions": 14964,
+    "set_at_waking": 12498,
+    "set_at_switch": 2466,
+    "inference_ns_total": 10914221,
+    "requests_lt0.5_lt2_lt6_ge6ms": [
+     14964,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ }
+}
