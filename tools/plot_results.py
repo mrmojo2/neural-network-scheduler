@@ -154,7 +154,7 @@ def fig_metric(data, bench, key, label, lower, treats):
     arrow = "" if lower is None else ("  (lower is better)" if lower else "  (higher is better)")
     ax.set_ylabel(label, fontsize=8.5)
     title(ax, f"{bench}: {label}{arrow}")
-    save(fig, FIG / "exp01" / bench / key)
+    save(fig, FIG / "exp01" / bench / key.replace("p999", "p99.9").replace(".", "_"))
 
 
 def fig_metrics(data, treats):
