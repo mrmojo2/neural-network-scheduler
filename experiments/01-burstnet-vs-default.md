@@ -223,8 +223,12 @@ latency penalty for that task. The same mechanism explains aquarium going
 the other way: longer requests for the render threads mean fewer
 preemptions, so B keeps more fps than C.
 
-Figures: `experiments/figures/` (made by `tools/plot_results.py`;
-predicted-vs-actual reads `ml/neural_net/dump_predictions.py`'s output).
+Figures: `experiments/figures/exp01/<bench>/<metric>.png` (one metric per
+figure, A, A′ and B; `--treat A,Ap,B,C` puts C back), `exp01/effects.png`,
+`model/training-*.png` (one per size candidate) and
+`model/pred-vs-actual-<family>.png`. All are made by `tools/plot_results.py`
+(`--format pdf`, `--no-titles` for the report); predicted-vs-actual reads
+`ml/neural_net/dump_predictions.py`'s output.
 
 ## What the round suggests for the full round (to decide)
 
