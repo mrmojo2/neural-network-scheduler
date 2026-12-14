@@ -1,0 +1,5 @@
+Authorization required, but no authorization protocol specified
+
+Authorization required, but no authorization protocol specified
+
+[92261:92261:1214/134254.199500:ERROR:media/gpu/vaapi/vaapi_wrapper.cc:1793] vaInitialize failed: unknown libva error

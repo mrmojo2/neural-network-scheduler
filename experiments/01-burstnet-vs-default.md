@@ -140,6 +140,73 @@ none**; the same rule for B vs C.
      C 0.38): threads start sooner but are preempted more within their
      compute. The verdict rule already counts this as "hurts" if it holds.
 
-## Results
+## Results (first round, 2026-12-14)
 
-(after the first round)
+Blocks 1-5: 160 of 160 runs accepted (block 1 09:36-10:27, blocks 2-5
+10:46-14:08), none from a dirty tree, none throttled. Analysis:
+`python3 benchmark/analyze_exp01.py` (written after the runs, implementing
+the rules above unchanged); full output in `runs/exp01-r1/analysis.json`.
+
+Ratio = median(X) / median(Y) of the primary metric over the 5 blocks
+(below 1 = better), 95 % bootstrap interval; guard ratio in brackets.
+
+| Cell | A' vs A | B vs A' | C vs A' | B vs C |
+|---|---|---|---|---|
+| schbench 100 % | 0.98 no change | **0.83 helps** | 0.95 no change | 0.88 no change |
+| schbench 200 % | 1.00 no change | **0.82 helps** | **0.77 helps** | 1.07 hurts |
+| aquarium 100 % | 1.02 no change | 0.96 no change (fps 0.96) | 1.05 hurts (fps 0.93) | **0.91 helps** |
+| aquarium 200 % | 0.99 no change | 1.06 hurts (fps 0.95) | 1.09 hurts (fps 0.87) | **0.97 helps** (fps 1.08) |
+| periodic 100 % | 0.93 no change | **0.27 helps** (missed 0.79) | **0.14 helps** | 1.94 hurts |
+| periodic 200 % | 0.98 hurts (missed 1.07) | 0.26 hurts (missed **1.38**) | 0.16 hurts (missed 1.23) | 1.64 hurts (missed 1.12) |
+| compile 100 % | 1.01 no change | 1.00 no change | 0.99 no change | 1.01 no change |
+| compile 200 % | 0.99 no change | 1.01 no change | 1.01 hurts (+1.1 %) | 1.00 no change |
+| **helps / hurts** | 0 / 1 | 3 / 2 | 2 / 4 | 2 / 3 |
+
+B vs A directly gives the same count (helps 3, hurts 2). By the verdict
+rule (help in at least half the cells and hurt in none), **B is not better
+than A, and not better than C**, in this round.
+
+Findings:
+
+1. **The module costs nothing measurable.** A' vs A is within noise
+   everywhere; the one "hurts" is periodic-200's missed share at a median
+   0.297 vs 0.276 (+7 % relative, +2 points), with overlapping per-block
+   ranges (A 0.24-0.29, A' 0.27-0.35). The rule counts it; it is most
+   likely noise.
+2. **Compile does not care** (all within 1 %), as expected for a batch job.
+3. **Shorter requests trade throughput for latency, and B and C both make
+   requests shorter.** Context switches rise 1.4-4x with B, 1.5-5.6x with C.
+   - schbench: p99 request latency falls 17-18 % with B, but p50 rises
+     41-50 % (B) and 27-54 % (C).
+   - periodic: wake lateness p99 falls about 4x (B) and 7x (C), but at
+     200 % the share of missed periods rises from 0.30 (A') to 0.41 (B)
+     and 0.37 (C): threads start sooner, then are preempted within their
+     compute and finish late.
+   - aquarium (uncapped): fps falls 4-5 % (B) and 7-13 % (C).
+4. **B vs C: the per-task prediction matters, but not always for the
+   better.** B is gentler than C on aquarium (helps in both cells) and
+   about level on schbench, but worse than C on periodic in both
+   metrics at 200 %.
+   Hypothesis, not checked: the stress-ng workers never sleep, so the
+   module predicts for them only once, at birth (`sched_wakeup_new`), and
+   that request stays. Under C they get 0.25 ms; under B whatever the
+   network predicts for a new task with no history, likely longer. The
+   periodic threads then wait behind longer background slices under B.
+   This would be a property of the setup (always-busy background) more
+   than of the network.
+
+Caveat on the periodic metric: after a missed period the next one starts
+at once (its lateness is about 0), so more misses add near-zero lateness
+values. This shifts the p99 only slightly (at 40 % misses the p99 becomes
+roughly the p98 of the real wakeups) and cannot explain a 4x drop.
+
+## What the round suggests for the full round (to decide)
+
+- The 21-8-1 network does not beat the default by the fixed rule; its
+  effect is mostly "shorter requests", with their usual trade-off.
+- Check the hypothesis in finding 4: log the request the network gives a
+  freshly started stress-ng worker (one short run).
+- Report each benchmark's trade-off pair (p99 vs p50 or fps, lateness vs
+  missed) rather than the primary alone; the guards already decide most
+  verdicts here.
+

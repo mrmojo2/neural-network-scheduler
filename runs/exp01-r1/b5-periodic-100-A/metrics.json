@@ -1,0 +1,9 @@
+{
+ "wake_lateness_p50_us": 63.4,
+ "wake_lateness_p99_us": 2664.7,
+ "wake_lateness_p999_us": 3953.3,
+ "missed_share": 0.127527,
+ "periods": 45559,
+ "ctxt_per_s": 2433,
+ "background_cpus": 5.964
+}

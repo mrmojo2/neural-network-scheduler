@@ -1,0 +1,76 @@
+Wakeup Latencies percentiles (usec) runtime 10 (s) (71 total samples)
+	  50.0th: 14         (12 samples)
+	  90.0th: 32         (27 samples)
+	* 99.0th: 1070       (6 samples)
+	  99.9th: 1070       (0 samples)
+	  min=1, max=1071
+Request Latencies percentiles (usec) runtime 10 (s) (16611 total samples)
+	  50.0th: 1998       (5054 samples)
+	  90.0th: 3380       (6572 samples)
+	* 99.0th: 9008       (1484 samples)
+	  99.9th: 17760      (149 samples)
+	  min=514, max=57180
+RPS percentiles (requests) runtime 10 (s) (11 total samples)
+	  20.0th: 1550       (3 samples)
+	* 50.0th: 1594       (3 samples)
+	  90.0th: 1782       (4 samples)
+	  min=1535, max=1948
+sched delay: message 7 (usec) worker 466 (usec)
+current rps: 1549.88
+Wakeup Latencies percentiles (usec) runtime 20 (s) (146 total samples)
+	  50.0th: 16         (27 samples)
+	  90.0th: 51         (58 samples)
+	* 99.0th: 881        (13 samples)
+	  99.9th: 1070       (1 samples)
+	  min=1, max=1071
+Request Latencies percentiles (usec) runtime 20 (s) (33881 total samples)
+	  50.0th: 1998       (10398 samples)
+	  90.0th: 3436       (13363 samples)
+	* 99.0th: 8400       (3006 samples)
+	  99.9th: 16544      (304 samples)
+	  min=514, max=57180
+RPS percentiles (requests) runtime 20 (s) (21 total samples)
+	  20.0th: 1590       (5 samples)
+	* 50.0th: 1698       (6 samples)
+	  90.0th: 1782       (8 samples)
+	  min=1535, max=1948
+sched delay: message 9 (usec) worker 458 (usec)
+current rps: 1850.78
+Wakeup Latencies percentiles (usec) runtime 30 (s) (216 total samples)
+	  50.0th: 18         (53 samples)
+	  90.0th: 65         (87 samples)
+	* 99.0th: 821        (19 samples)
+	  99.9th: 1070       (2 samples)
+	  min=1, max=1071
+Request Latencies percentiles (usec) runtime 30 (s) (51961 total samples)
+	  50.0th: 1994       (15611 samples)
+	  90.0th: 3428       (20781 samples)
+	* 99.0th: 8088       (4642 samples)
+	  99.9th: 16144      (468 samples)
+	  min=513, max=57180
+RPS percentiles (requests) runtime 30 (s) (31 total samples)
+	  20.0th: 1606       (7 samples)
+	* 50.0th: 1754       (10 samples)
+	  90.0th: 1854       (11 samples)
+	  min=1535, max=1948
+sched delay: message 10 (usec) worker 454 (usec)
+current rps: 1886.88
+Wakeup Latencies percentiles (usec) runtime 35 (s) (252 total samples)
+	  50.0th: 19         (64 samples)
+	  90.0th: 65         (101 samples)
+	* 99.0th: 821        (23 samples)
+	  99.9th: 1070       (2 samples)
+	  min=1, max=1071
+Request Latencies percentiles (usec) runtime 35 (s) (61551 total samples)
+	  50.0th: 1994       (18727 samples)
+	  90.0th: 3428       (24369 samples)
+	* 99.0th: 8168       (5511 samples)
+	  99.9th: 16544      (553 samples)
+	  min=511, max=57180
+RPS percentiles (requests) runtime 35 (s) (36 total samples)
+	  20.0th: 1622       (8 samples)
+	* 50.0th: 1754       (11 samples)
+	  90.0th: 1886       (14 samples)
+	  min=1535, max=1948
+average rps: 1758.60
+sched delay: message 0 (usec) worker 0 (usec)

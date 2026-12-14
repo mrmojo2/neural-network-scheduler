@@ -1,0 +1,9 @@
+{
+ "request_latency_p50_us": 1422,
+ "request_latency_p99_us": 10096,
+ "request_latency_p999_us": 16272,
+ "rps_p50": 1618,
+ "wakeup_latency_p99_us": 2684,
+ "ctxt_per_s": 4180,
+ "background_cpus": 5.441
+}

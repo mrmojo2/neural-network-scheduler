@@ -1,0 +1,9 @@
+{
+ "frametime_p99_ms": 34.79999999999927,
+ "fps_avg": 65.08887584071742,
+ "frametime_p50_ms": 14.700000000000728,
+ "stutter_pct": 1.486417221937468,
+ "frames": 1951,
+ "ctxt_per_s": 5896,
+ "background_cpus": 6.82
+}

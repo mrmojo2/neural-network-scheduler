@@ -1,0 +1,19 @@
+{
+ "wall_s": 132.524,
+ "ctxt_per_s": 8936,
+ "background_cpus": 6.972,
+ "module": {
+  "predictions": 17613,
+  "set_at_waking": 14426,
+  "set_at_switch": 3187,
+  "inference_ns_total": 13829907,
+  "requests_lt0.5_lt2_lt6_ge6ms": [
+   14691,
+   2821,
+   69,
+   32
+  ],
+  "network_ns_per_prediction": 785.2101856583206,
+  "predictions_per_s": 133
+ }
+}

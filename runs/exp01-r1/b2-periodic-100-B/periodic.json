@@ -1,0 +1,1 @@
+{"periods": 23085, "missed": 1435, "missed_share": 0.062162, "wake_lateness_us": {"p50": 63.1, "p90": 70.4, "p99": 943.1, "p999": 2168.8, "max": 4710.6, "mean": 91.1}}

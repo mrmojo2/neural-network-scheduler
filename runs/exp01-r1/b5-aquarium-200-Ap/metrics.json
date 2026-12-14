@@ -1,0 +1,23 @@
+{
+ "frametime_p99_ms": 33.78200000000103,
+ "fps_avg": 65.38632363892589,
+ "frametime_p50_ms": 14.5,
+ "stutter_pct": 1.1235955056179776,
+ "frames": 1958,
+ "ctxt_per_s": 5963,
+ "background_cpus": 6.81,
+ "module": {
+  "predictions": 93483,
+  "set_at_waking": 0,
+  "set_at_switch": 0,
+  "inference_ns_total": 77935713,
+  "requests_lt0.5_lt2_lt6_ge6ms": [
+   84013,
+   6939,
+   1772,
+   759
+  ],
+  "network_ns_per_prediction": 833.6886171817335,
+  "predictions_per_s": 1553
+ }
+}

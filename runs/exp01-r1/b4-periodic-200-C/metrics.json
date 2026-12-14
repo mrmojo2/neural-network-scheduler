@@ -1,0 +1,23 @@
+{
+ "wake_lateness_p50_us": 63.2,
+ "wake_lateness_p99_us": 757.5,
+ "wake_lateness_p999_us": 1140.2,
+ "missed_share": 0.366292,
+ "periods": 21805,
+ "ctxt_per_s": 20773,
+ "background_cpus": 6.645,
+ "module": {
+  "predictions": 17832,
+  "set_at_waking": 16154,
+  "set_at_switch": 1678,
+  "inference_ns_total": 12799741,
+  "requests_lt0.5_lt2_lt6_ge6ms": [
+   17832,
+   0,
+   0,
+   0
+  ],
+  "network_ns_per_prediction": 717.7961529834006,
+  "predictions_per_s": 592
+ }
+}

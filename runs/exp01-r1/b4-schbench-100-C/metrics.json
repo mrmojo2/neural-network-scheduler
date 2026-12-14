@@ -1,0 +1,23 @@
+{
+ "request_latency_p50_us": 1758,
+ "request_latency_p99_us": 9328,
+ "request_latency_p999_us": 17120,
+ "rps_p50": 1714,
+ "wakeup_latency_p99_us": 547,
+ "ctxt_per_s": 7909,
+ "background_cpus": 5.464,
+ "module": {
+  "predictions": 74003,
+  "set_at_waking": 38578,
+  "set_at_switch": 35425,
+  "inference_ns_total": 50931012,
+  "requests_lt0.5_lt2_lt6_ge6ms": [
+   74003,
+   0,
+   0,
+   0
+  ],
+  "network_ns_per_prediction": 688.229017742524,
+  "predictions_per_s": 2053
+ }
+}

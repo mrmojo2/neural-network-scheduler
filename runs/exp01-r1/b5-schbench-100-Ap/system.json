@@ -1,0 +1,115 @@
+{
+ "git_commit": "2030a8792314dea2ea51240de23d1544ad01eb8c",
+ "git_dirty": false,
+ "kernel_release": "7.3.5-arch1-1",
+ "kernel_build": "#1 SMP PREEMPT_DYNAMIC Tue, 17 Nov 2026 22:28:33 +0000",
+ "kernel_cmdline": "BOOT_IMAGE=/boot/vmlinuz-linux root=UUID=c248afc4-c14f-4ba3-9b96-3e4121db94c2 rw loglevel=3 quiet",
+ "machine": "LENOVO ThinkPad L380 20M5004FUS",
+ "bios_version": "R0RET39W (1.22 )",
+ "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+ "microcode": "0xf6",
+ "mem_total": "7874000 kB",
+ "online_cpus": "0-7",
+ "smt": "on",
+ "scaling_driver": [
+  "intel_pstate"
+ ],
+ "intel_pstate": "active",
+ "governor": [
+  "performance"
+ ],
+ "epp": [
+  "performance"
+ ],
+ "no_turbo": "1",
+ "min_perf_pct": "11",
+ "max_perf_pct": "100",
+ "hwp_dynamic_boost": "0",
+ "scaling_min_freq_khz": [
+  "400000"
+ ],
+ "scaling_max_freq_khz": [
+  "1600000"
+ ],
+ "on_ac_power": "1",
+ "base_slice_ns": "2800000",
+ "sched_ext": "disabled",
+ "sched_ext_ops": null,
+ "loaded_modules": [],
+ "python": "3.14.10",
+ "profile": {
+  "_comment": "The fixed state of every run (tools/machine.py). Change it only deliberately, in its own commit.",
+  "kernel_release": "7.3.5-arch1-1",
+  "kernel_build": "#1 SMP PREEMPT_DYNAMIC Tue, 17 Nov 2026 22:28:33 +0000",
+  "cpu": "Intel(R) Core(TM) i5-8250U CPU @ 1.60GHz",
+  "governor": "performance",
+  "epp": "performance",
+  "no_turbo": "1",
+  "smt": "on",
+  "sched_ext": "disabled",
+  "max_busy_pct": 10,
+  "temp_gate_c": 40,
+  "temp_gate_c_note": "idle median 37 C (range 36-39) + 3 C; after 3 min of full load the package is back to 40 C in ~85 s. Measured in runs/thermal-2026-12-10 (turbo off, no throttling).",
+  "temp_gate_timeout_s": 900
+ },
+ "check": {
+  "forced": false,
+  "failures": []
+ },
+ "temp_gate_waited_s": 18.0,
+ "busy_waited_s": 2.0,
+ "start": {
+  "time": "2026-12-14T13:55:05",
+  "temp_package_c": 40.0,
+  "temp_cores_c": {
+   "Core 0": 39.0,
+   "Core 1": 39.0,
+   "Core 2": 41.0,
+   "Core 3": 40.0
+  },
+  "cpu_busy_pct": 0.0,
+  "loadavg": "2.99 5.20 6.85 1/525 101264",
+  "throttle_count": {
+   "core": 96,
+   "package": 384
+  },
+  "cur_freq_khz": [
+   "1600000",
+   "1600384",
+   "1600360",
+   "1600000",
+   "1600098",
+   "1600000",
+   "1600000",
+   "1600003"
+  ]
+ },
+ "end": {
+  "time": "2026-12-14T13:55:55",
+  "temp_package_c": 47.0,
+  "temp_cores_c": {
+   "Core 0": 45.0,
+   "Core 1": 44.0,
+   "Core 2": 47.0,
+   "Core 3": 45.0
+  },
+  "cpu_busy_pct": null,
+  "loadavg": "5.53 5.57 6.89 1/526 101309",
+  "throttle_count": {
+   "core": 96,
+   "package": 384
+  },
+  "cur_freq_khz": [
+   "1600836",
+   "1600428",
+   "1600741",
+   "1600170",
+   "1600725",
+   "1598904",
+   "1599990",
+   "1600000"
+  ]
+ },
+ "throttled": false,
+ "changed_during_run": []
+}
