@@ -1,0 +1,85 @@
+// Overall system block diagram of ml-sched-v2.
+//
+// Edit the labels below, then render (Graphviz):
+//   cd experiments/figures/system
+//   dot -Tpng -Gdpi=200 system-block-diagram.dot -o system-block-diagram.png
+//   dot -Tpdf           system-block-diagram.dot -o system-block-diagram.pdf
+//   dot -Tsvg           system-block-diagram.dot -o system-block-diagram.svg
+//
+// Layout: four stages in a 2 x 2 grid: collection -> learning on top,
+// evaluation <-> online inference below. Each stage is a cluster; each box names
+// the code that does it. Colours: blue = kernel space, grey = user space,
+// orange = the learned model and its data.
+digraph system {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, nodesep=0.45, ranksep=0.42,
+         newrank=true, compound=true, pad=0.2, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+
+  // ---------------------------------------------------------------- 1
+  subgraph cluster_collect {
+    label=<<b>1. Data collection</b>  (procwatch/)>; labeljust=l;
+    style="rounded"; color="#bbbbbb";
+    workloads [label=<<b>Workloads</b><br/>7 families: compile, interactive,<br/>io, message-passing, periodic,<br/>request-response, mixed>];
+    stress    [label=<<b>Background load</b><br/>stress-ng --cpu K<br/>50 / 100 / 150 / 200 %>];
+    eevdf1    [label=<<b>Linux kernel 7.3</b><br/>EEVDF scheduler<br/>(default request 2.8 ms)>, fillcolor="#dcebfb", color="#257de0"];
+    procwatch [label=<<b>procwatch</b> (eBPF, libbpf CO-RE)<br/>tp_btf: sched_switch, sched_waking,<br/>sched_wakeup(_new), sched_process_exit<br/>→ BPF ring buffer>, fillcolor="#dcebfb", color="#257de0"];
+    traces    [label=<<b>Raw traces</b><br/>switch / waking / exit CSV<br/>97 captures (collect.py)>, shape=cylinder, style=filled];
+    workloads -> eevdf1;
+    stress    -> eevdf1;
+    eevdf1    -> procwatch [label=" tracepoints"];
+    procwatch -> traces;
+  }
+
+  // ---------------------------------------------------------------- 2
+  subgraph cluster_learn {
+    label=<<b>2. Learning</b>  (ml/neural_net/, offline)>; labeljust=l;
+    style="rounded"; color="#bbbbbb";
+    features [label=<<b>features.py</b><br/>runs → bursts per wakeup<br/>21 inputs + target log2(burst)>];
+    dataset  [label=<<b>dataset-v1</b><br/>88.1 M rows, 5.7 GB<br/>split by block: train / val / test>, shape=cylinder, style=filled, fillcolor="#fde3d6", color="#f47230"];
+    train    [label=<<b>train.py</b> (PyTorch)<br/>L1 loss, AdamW, early stop<br/>size search → 21-8-1 MLP>];
+    export   [label=<<b>export_kernel_model.py</b><br/>integer model: Q8 inputs,<br/>Q14 weights, Q22 biases<br/>→ burstnet_nn.h>, fillcolor="#fde3d6", color="#f47230"];
+    features -> dataset -> train -> export;
+  }
+
+  // ---------------------------------------------------------------- 3
+  subgraph cluster_kernel {
+    label=<<b>3. Online inference</b> (kernel space)<br align="left"/>scheds/burstnet_kmod/<br align="left"/>>; labeljust=l;
+    style="rounded"; color="#bbbbbb";
+    probes  [label=<<b>Tracepoint probes</b><br/>sched_switch, sched_waking,<br/>sched_wakeup_new>, fillcolor="#dcebfb", color="#257de0"];
+    history [label=<<b>Per-task history</b><br/>last bursts, sleeps, waits>, fillcolor="#dcebfb", color="#257de0"];
+    mlp     [label=<<b>BurstNet 21-8-1</b><br/>integer MLP, 176 multiply-adds<br/>~0.6 µs per prediction>, fillcolor="#fde3d6", color="#f47230"];
+    clamp   [label=<<b>Clamp</b> 0.25 – 12 ms<br/>write p→se.slice>, fillcolor="#dcebfb", color="#257de0"];
+    eevdf2  [label=<<b>EEVDF</b><br/>deadline = eligible time + slice / weight<br/>picks the earliest eligible deadline>, fillcolor="#dcebfb", color="#257de0"];
+    probes -> history;
+    history -> mlp [label=" 21 features"];
+    mlp -> clamp [label=" predicted burst"];
+    clamp -> eevdf2 [label=" request"];
+  }
+
+  // ---------------------------------------------------------------- 4
+  subgraph cluster_eval {
+    label=<<b>4. Evaluation</b>  (benchmark/, tools/)>; labeljust=l;
+    style="rounded"; color="#bbbbbb";
+    exp01   [label=<<b>exp01.py</b><br/>A default · A′ dry run · B BurstNet · C 0.25 ms<br/>× 4 benchmarks × 2 loads × 5 blocks = 160 runs>];
+    benches [label=<<b>Benchmarks</b><br/>schbench, aquarium,<br/>periodic, compile>];
+    metrics [label=<<b>Per-run results</b><br/>metrics.json, config.json,<br/>system.json>, shape=cylinder, style=filled];
+    analyze [label=<<b>analyze_exp01.py</b><br/>ratio of medians,<br/>bootstrap 95 % CI, verdict>];
+    plots   [label=<<b>plot_results.py</b><br/>figures>];
+    exp01 -> benches -> metrics -> analyze -> plots;
+  }
+
+  // ---------------------------------------------------------------- grid placement
+  { rank=same; workloads; stress; features; }   // top row: stages 1 and 2
+  { rank=same; exp01; probes; }                 // bottom row: stages 4 and 3
+  traces -> exp01 [style=invis];                // bottom row below the top row
+  export -> probes [style=invis];
+
+  // ---------------------------------------------------------------- links between stages
+  procwatch -> dataset [ltail=cluster_collect, lhead=cluster_learn, xlabel="raw events ", constraint=false];
+  export:e -> mlp:e  [label=" weights\n (compiled in)", constraint=false];
+  exp01  -> probes   [label="loads module\n(A′, B, C)", style=dashed];
+  eevdf2:w -> benches:e [label="schedules the\nbenchmark threads", style=dashed, constraint=false];
+}
