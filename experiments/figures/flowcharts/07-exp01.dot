@@ -1,0 +1,50 @@
+// Flowchart: Experiment 01 runner: one block
+// Source: benchmark/exp01.py
+// Render: ./render.sh   (or: dot -Tpdf 07-exp01.dot -o 07-exp01.pdf)
+// Shapes: oval = start/end, box = step, diamond = decision,
+//         parallelogram = data read or written.
+digraph fc_07_exp01 {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=14, nodesep=0.4, ranksep=0.32,
+         labelloc=t, labeljust=l, pad=0.25, bgcolor="white",
+         label=<<b>Experiment 01 runner: one block</b>  (benchmark/exp01.py)<br/> >];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.06"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+  node [];
+
+  start [label="sudo exp01.py --block N (or --all)", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+  plan  [label="Plan: 4 benchmarks x 2 loads = 8 cells,\ncells and treatments (A, A', B, C)\nshuffled with a fixed seed"];
+  next  [label="Next run (cell, treatment)"];
+  done  [label="Already accepted?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  prep  [label="Fresh compile tree (compile only),\ndrop caches, make sure module unloaded"];
+  gate  [label="machine.py begin: profile check,\ntemperature gate -> system.json"];
+  cfg   [label="config.json", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  modq  [label="Treatment A?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  mod   [label="Load burstnet.ko:\nA' dry_run=1, B defaults,\nC min_us=max_us=250"];
+  bg    [label="Start stress-ng --cpu K\n(K = 6 or 14), settle 5 s"];
+  bench [label="Run the benchmark\n(5 s warm-up + 30 s, or the full compile)"];
+  meas  [label="Context switches/s, stress-ng CPU time,\nmodule counters"];
+  stop  [label="Stop everything, unload the module"];
+  ok    [label="Benchmark failed, CPU throttled,\nmachine changed, or module\nset wrong requests?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  acc   [label="Accepted"];
+  rej   [label="Rejected: kept,\nretried as <id>-rN"];
+  save  [label="metrics.json, logs", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  more  [label="More runs?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  end   [label="Block done (32 runs)", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+
+  start -> plan -> next -> done;
+  done -> next [label=" yes: skip"];
+  done -> prep [label=" no"];
+  prep -> gate -> cfg -> modq;
+  modq -> bg [label=" yes"];
+  modq -> mod [label=" no"];
+  mod -> bg;
+  bg -> bench -> meas -> stop -> ok;
+  ok -> acc [label=" no"];
+  ok -> rej [label=" yes"];
+  acc -> save; rej -> save;
+  save -> more;
+  more -> next [label=" yes"];
+  more -> end [label=" no"];
+}

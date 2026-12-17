@@ -1,0 +1,44 @@
+// Flowchart: Data collection: one block of captures
+// Source: procwatch/collect.py
+// Render: ./render.sh   (or: dot -Tpdf 01-collect.dot -o 01-collect.pdf)
+// Shapes: oval = start/end, box = step, diamond = decision,
+//         parallelogram = data read or written.
+digraph fc_01_collect {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=14, nodesep=0.4, ranksep=0.32,
+         labelloc=t, labeljust=l, pad=0.25, bgcolor="white",
+         label=<<b>Data collection: one block of captures</b>  (procwatch/collect.py)<br/> >];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.06"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+  node [];
+
+  start [label="collect.py --block N", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+  plan  [label="Plan the block: 6 families x 3 loads (50/100/200 %)\nblock 5 adds every family at 150 % + mixed\norder shuffled with a fixed seed"];
+  next  [label="Next cell (family, load)"];
+  done  [label="Cell already has an\naccepted capture?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  prep  [label="Restore compile tree (compile, mixed)\ndrop the page cache"];
+  gate  [label="machine.py begin:\nprofile check, temperature gate (40 °C)\n-> system.json"];
+  pw    [label="Start procwatch (eBPF tracer)"];
+  bg    [label="Start background: stress-ng --cpu K\n(K = 2 / 6 / 10 / 14)"];
+  fg    [label="Start the foreground workload\n(as the user who ran sudo)"];
+  wait  [label="Run 90 s from the foreground's start"];
+  stop  [label="Stop foreground, background, procwatch\n(every process of each session)"];
+  ok    [label="Events dropped, CPU throttled,\nmachine state changed or\nforeground exited early?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  acc   [label="Accepted"];
+  rej   [label="Rejected: kept, the cell is\nretried later as <id>-r2, ..."];
+  save  [label="Compress CSVs (zstd)\nconfig.json: settings + PIDs by role", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  more  [label="More cells?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  end   [label="Block done", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+
+  start -> plan -> next -> done;
+  done -> next [label=" yes: skip"];
+  done -> prep [label=" no"];
+  prep -> gate -> pw -> bg -> fg -> wait -> stop -> ok;
+  ok -> acc [label=" no"];
+  ok -> rej [label=" yes"];
+  acc -> save; rej -> save;
+  save -> more;
+  more -> next [label=" yes"];
+  more -> end [label=" no"];
+}

@@ -1,0 +1,72 @@
+// Flowchart: BurstNet kernel module: per-event logic
+// Source: scheds/burstnet_kmod/burstnet.c
+// Render: ./render.sh   (or: dot -Tpdf 06-burstnet-kmod.dot -o 06-burstnet-kmod.pdf)
+// Shapes: oval = start/end, box = step, diamond = decision,
+//         parallelogram = data read or written.
+digraph fc_06_burstnet_kmod {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=14, nodesep=0.4, ranksep=0.32,
+         labelloc=t, labeljust=l, pad=0.25, bgcolor="white",
+         label=<<b>BurstNet kernel module: per-event logic</b>  (scheds/burstnet_kmod/burstnet.c)<br/> >];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.06"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+  node [];
+
+  subgraph cluster_wake {
+    label=<<b>At a wakeup</b> (sched_waking, sched_wakeup_new)>; style=rounded; color="#257de0"; fontsize=12;
+    w0  [label="Task wakes", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    w1  [label="User thread with a\nfair policy?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    w2  [label="Find or create the\ntask's history entry"];
+    w3  [label="Already in a burst?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    w4  [label="Record waker; sleep time\n= now - last stop"];
+    w5  [label="Compute the 21 inputs (Q8)"];
+    w6  [label="Integer MLP 21-8-1\n(~0.6 µs)"];
+    w7  [label="2^y ns, clamp to\nmin_us..max_us (0.25-12 ms)"];
+    w8  [label="dry_run?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    w9  [label="Task off the\nrun queue?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    w10 [label="Write se.slice now\n(used when enqueued)"];
+    w11 [label="Keep as pending\n(write at switch-in)"];
+    wx  [label="Return", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    w0 -> w1;
+    w1 -> wx [label=" no"];
+    w1 -> w2 [label=" yes"];
+    w2 -> w3;
+    w3 -> wx [label=" yes"];
+    w3 -> w4 [label=" no"];
+    w4 -> w5 -> w6 -> w7 -> w8;
+    w8 -> wx [label=" yes"];
+    w8 -> w9 [label=" no"];
+    w9 -> w10 [label=" yes"];
+    w9 -> w11 [label=" no"];
+    w10 -> wx; w11 -> wx;
+  }
+  subgraph cluster_switch {
+    label=<<b>At a context switch</b> (sched_switch)>; style=rounded; color="#257de0"; fontsize=12;
+    s0  [label="prev -> next", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    s1  [label="prev: add the run\nto the burst's length"];
+    s2  [label="Preempted or\nstill runnable?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    s3  [label="Burst continues\n(requeue count + 1)"];
+    s4  [label="Burst ends: update history\n(prev 1-3, EWMAs, deviation, I/O)"];
+    s5  [label="next: start timing its run"];
+    s6  [label="Pending request?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    s7  [label="Write se.slice\n(applies from next deadline)"];
+    sx  [label="Return", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    s0 -> s1 -> s2;
+    s2 -> s3 [label=" yes"];
+    s2 -> s4 [label=" no: blocked"];
+    s3 -> s5; s4 -> s5;
+    s5 -> s6;
+    s6 -> s7 [label=" yes"];
+    s6 -> sx [label=" no"];
+    s7 -> sx;
+  }
+  subgraph cluster_other {
+    label=<<b>Other events</b>>; style=rounded; color="#bbbbbb"; fontsize=12;
+    e0 [label="sched_process_exit", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    e1 [label="Free the task's entry"];
+    u0 [label="Module unload", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    u1 [label="Every task it changed:\nback to the default request"];
+    e0 -> e1; u0 -> u1;
+  }
+}

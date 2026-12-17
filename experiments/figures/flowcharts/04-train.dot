@@ -1,0 +1,45 @@
+// Flowchart: Training and network-size selection
+// Source: ml/neural_net/train.py
+// Render: ./render.sh   (or: dot -Tpdf 04-train.dot -o 04-train.pdf)
+// Shapes: oval = start/end, box = step, diamond = decision,
+//         parallelogram = data read or written.
+digraph fc_04_train {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=14, nodesep=0.4, ranksep=0.32,
+         labelloc=t, labeljust=l, pad=0.25, bgcolor="white",
+         label=<<b>Training and network-size selection</b>  (ml/neural_net/train.py)<br/> >];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.06"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+  node [];
+
+  start [label="train.py data/dataset-v1 --select-size", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+  load  [label="Load the per-capture CSVs", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  split [label="Split by the capture's block:\ntrain 1-3, validation 4, test 5\n(+ test-150, test-mixed: never trained on)"];
+  samp  [label="Sample: 60,000 rows per (family, load) cell,\n<= 10 % of a capture from one process"];
+  std   [label="Standardise inputs (train mean, std);\ntarget log2(burst) clamped to 0.25-12 ms"];
+  cand  [label="Next candidate size:\n8, 16, 16-16, 32-32"];
+  ep    [label="One epoch: AdamW, lr 1e-3,\nbatch 1024, L1 loss"];
+  val   [label="Validation L1"];
+  imp   [label="Better than the\nbest so far?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  keep  [label="Keep these weights,\nreset patience"];
+  bad   [label="Patience + 1"];
+  stopq [label="8 epochs without\nimprovement, or 100?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  best  [label="Restore the best weights;\nscore on validation"];
+  morec [label="More candidates?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  pick  [label="Pick the smallest network within 0.02\nof the best validation score -> 21-8-1"];
+  test  [label="Evaluate on the test sets\nagainst baselines (2.8 ms, previous burst,\nEWMAs, linear regression)"];
+  save  [label="models/dataset-v1/: weights, meta.json,\ntrain.log, metrics", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  end   [label="Done", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+
+  start -> load -> split -> samp -> std -> cand -> ep -> val -> imp;
+  imp -> keep [label=" yes"];
+  imp -> bad [label=" no"];
+  keep -> stopq; bad -> stopq;
+  stopq -> ep [label=" no"];
+  stopq -> best [label=" yes"];
+  best -> morec;
+  morec -> cand [label=" yes"];
+  morec -> pick [label=" no"];
+  pick -> test -> save -> end;
+}

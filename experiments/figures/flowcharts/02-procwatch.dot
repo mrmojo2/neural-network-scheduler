@@ -1,0 +1,52 @@
+// Flowchart: procwatch: the eBPF scheduler tracer
+// Source: procwatch/procwatch.c, procwatch.bpf.c
+// Render: ./render.sh   (or: dot -Tpdf 02-procwatch.dot -o 02-procwatch.pdf)
+// Shapes: oval = start/end, box = step, diamond = decision,
+//         parallelogram = data read or written.
+digraph fc_02_procwatch {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=14, nodesep=0.4, ranksep=0.32,
+         labelloc=t, labeljust=l, pad=0.25, bgcolor="white",
+         label=<<b>procwatch: the eBPF scheduler tracer</b>  (procwatch/procwatch.c, procwatch.bpf.c)<br/> >];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.06"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+  node [];
+
+  subgraph cluster_user {
+    label=<<b>User space</b> (procwatch.c)>; style=rounded; color="#bbbbbb"; fontsize=12;
+    start [label="procwatch -o DIR -d SECONDS", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    args  [label="Parse options"];
+    load  [label="Load the BPF skeleton,\nattach 5 tp_btf programs"];
+    open  [label="Open one CSV per event type:\nswitch, waking, wakeup, exit", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+    poll  [label="Poll the ring buffer (100 ms)"];
+    write [label="For each event: write one CSV row", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+    stopq [label="Ctrl+C or\nduration reached?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    drain [label="Read what is left in the buffer"];
+    meta  [label="meta.txt: label, kernel, CPUs,\nclock offsets, events written,\nevents dropped per type", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+    end   [label="Exit", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    start -> args -> load -> open -> poll -> write -> stopq;
+    stopq -> poll [label=" no"];
+    stopq -> drain [label=" yes"];
+    drain -> meta -> end;
+  }
+  subgraph cluster_kernel {
+    label=<<b>Kernel</b> (procwatch.bpf.c), on every event>; style=rounded; color="#257de0"; fontsize=12;
+    tp    [label="Tracepoint fires: sched_switch,\nsched_waking, sched_wakeup(_new),\nsched_process_exit", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+    self  [label="Event about procwatch\nitself? (not switch)", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    skip  [label="Ignore"];
+    resv  [label="Reserve a ring-buffer slot"];
+    full  [label="Buffer full?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+    drop  [label="Count a drop (per CPU)"];
+    fill  [label="Fill: timestamp, CPU, pids, tgids,\nprio, policy, state, comm,\nrun-queue length, waker"];
+    sub   [label="Submit (wake reader only\nwhen enough data waits)"];
+    tp -> self;
+    self -> skip [label=" yes"];
+    self -> resv [label=" no"];
+    resv -> full;
+    full -> drop [label=" yes"];
+    full -> fill [label=" no"];
+    fill -> sub;
+  }
+  sub -> poll [style=dashed, label=" ring buffer", constraint=false];
+}

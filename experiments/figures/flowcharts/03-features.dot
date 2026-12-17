@@ -1,0 +1,43 @@
+// Flowchart: Feature extraction: traces → one row per wakeup
+// Source: ml/neural_net/features.py
+// Render: ./render.sh   (or: dot -Tpdf 03-features.dot -o 03-features.pdf)
+// Shapes: oval = start/end, box = step, diamond = decision,
+//         parallelogram = data read or written.
+digraph fc_03_features {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=14, nodesep=0.4, ranksep=0.32,
+         labelloc=t, labeljust=l, pad=0.25, bgcolor="white",
+         label=<<b>Feature extraction: traces → one row per wakeup</b>  (ml/neural_net/features.py)<br/> >];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.06"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+  node [];
+
+  start [label="features.py runs/dataset-v1/* --out-dir data/dataset-v1", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+  next  [label="Next capture"];
+  read  [label="Read switch, waking, wakeup CSVs\n+ config.json (roles, family, load, block)", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  runs  [label="1. Per-CPU timeline:\nlength of every run (switch-in to switch-out)"];
+  bur   [label="2. Per task: join runs into bursts;\na burst ends when the task blocks\n(voluntary switch-out, not running)"];
+  part  [label="Burst running when the\ncapture started?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  dropb [label="Drop it\n(length unknown)"];
+  ev    [label="3. Attach the event the module predicts at:\nsched_waking, or sched_wakeup_new for a new task"];
+  hist  [label="4. Per-task history of earlier bursts:\nprev 1-3, EWMA 1/2 and 1/8, deviation,\npreempted share, sleep EWMA, ..."];
+  filt  [label="Keep only what the module handles:\nuser threads, fair policy, not procwatch"];
+  cut   [label="Burst cut off by the\nend of the capture?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  cap   [label="Kept only if >= 12 ms\nwas observed"];
+  rows  [label="5. One row per wakeup:\n21 inputs + target log2(burst)"];
+  out   [label="Append <capture>.csv.zst", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  more  [label="More captures?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  end   [label="dataset-v1: 88.1 M rows", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+
+  start -> next -> read -> runs -> bur -> part;
+  part -> dropb [label=" yes"];
+  part -> ev [label=" no"];
+  ev -> hist -> filt -> cut;
+  cut -> cap [label=" yes"];
+  cut -> rows [label=" no"];
+  cap -> rows;
+  rows -> out -> more;
+  more -> next [label=" yes"];
+  more -> end [label=" no"];
+}

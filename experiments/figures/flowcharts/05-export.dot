@@ -1,0 +1,30 @@
+// Flowchart: Export to integer C for the kernel
+// Source: ml/neural_net/export_kernel_model.py
+// Render: ./render.sh   (or: dot -Tpdf 05-export.dot -o 05-export.pdf)
+// Shapes: oval = start/end, box = step, diamond = decision,
+//         parallelogram = data read or written.
+digraph fc_05_export {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=14, nodesep=0.4, ranksep=0.32,
+         labelloc=t, labeljust=l, pad=0.25, bgcolor="white",
+         label=<<b>Export to integer C for the kernel</b>  (ml/neural_net/export_kernel_model.py)<br/> >];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.06"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+  node [];
+
+  start [label="export_kernel_model.py --model models/dataset-v1", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+  load  [label="Read the float weights + input mean/std", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  fold  [label="Fold standardisation into layer 1:\nW1' = W1 / std,  b1' = b1 - W1' . mean"];
+  quant [label="Quantise: weights Q14 (int32),\nbiases Q22 (int64); inputs will be Q8"];
+  tabs  [label="Tables: log2(1+x) (256 entries),\n2^(f/256) for the output (256 entries)"];
+  hdr   [label="Write burstnet_model.h", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  chk   [label="--check given?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  cmp   [label="On a 5 % sample: integer vs float\nprediction, and both vs the truth"];
+  build [label="make: compile burstnet.ko\nwith the header", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+
+  start -> load -> fold -> quant -> tabs -> hdr -> chk;
+  chk -> cmp [label=" yes"];
+  chk -> build [label=" no"];
+  cmp -> build;
+}

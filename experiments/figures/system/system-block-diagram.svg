@@ -164,7 +164,7 @@
 <text xml:space="preserve" text-anchor="start" x="461.5" y="-534.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="10.50">export_kernel_model.py</text>
 <text xml:space="preserve" text-anchor="start" x="464.5" y="-524.1" font-family="Helvetica,sans-Serif" font-size="10.50">integer model: Q8 inputs,</text>
 <text xml:space="preserve" text-anchor="start" x="467.12" y="-513.6" font-family="Helvetica,sans-Serif" font-size="10.50">Q14 weights, Q22 biases</text>
-<text xml:space="preserve" text-anchor="start" x="489.62" y="-503.1" font-family="Helvetica,sans-Serif" font-size="10.50">→ burstnet_nn.h</text>
+<text xml:space="preserve" text-anchor="start" x="479.5" y="-503.1" font-family="Helvetica,sans-Serif" font-size="10.50">→ burstnet_model.h</text>
 </g>
 <!-- train&#45;&gt;export -->
 <g id="edge7" class="edge">

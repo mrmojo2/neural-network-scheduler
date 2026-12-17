@@ -40,7 +40,7 @@ digraph system {
     features [label=<<b>features.py</b><br/>runs → bursts per wakeup<br/>21 inputs + target log2(burst)>];
     dataset  [label=<<b>dataset-v1</b><br/>88.1 M rows, 5.7 GB<br/>split by block: train / val / test>, shape=cylinder, style=filled, fillcolor="#fde3d6", color="#f47230"];
     train    [label=<<b>train.py</b> (PyTorch)<br/>L1 loss, AdamW, early stop<br/>size search → 21-8-1 MLP>];
-    export   [label=<<b>export_kernel_model.py</b><br/>integer model: Q8 inputs,<br/>Q14 weights, Q22 biases<br/>→ burstnet_nn.h>, fillcolor="#fde3d6", color="#f47230"];
+    export   [label=<<b>export_kernel_model.py</b><br/>integer model: Q8 inputs,<br/>Q14 weights, Q22 biases<br/>→ burstnet_model.h>, fillcolor="#fde3d6", color="#f47230"];
     features -> dataset -> train -> export;
   }
 

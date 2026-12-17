@@ -1,0 +1,42 @@
+// Flowchart: Analysis of experiment 01
+// Source: benchmark/analyze_exp01.py
+// Render: ./render.sh   (or: dot -Tpdf 08-analyze.dot -o 08-analyze.pdf)
+// Shapes: oval = start/end, box = step, diamond = decision,
+//         parallelogram = data read or written.
+digraph fc_08_analyze {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=14, nodesep=0.4, ranksep=0.32,
+         labelloc=t, labeljust=l, pad=0.25, bgcolor="white",
+         label=<<b>Analysis of experiment 01</b>  (benchmark/analyze_exp01.py)<br/> >];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10.5,
+         color="#666666", fillcolor="#f2f2f2", penwidth=1.1, margin="0.14,0.06"];
+  edge  [fontname="Helvetica", fontsize=9.5, color="#444444", fontcolor="#444444",
+         arrowsize=0.7, penwidth=1.1];
+  node [];
+
+  start [label="analyze_exp01.py --runs runs/exp01-r1", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+  load  [label="Load accepted runs from a clean tree\n(a retry replaces its rejected attempt)", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  cell  [label="Next cell (benchmark, load)\nand comparison: A' vs A, B vs A',\nC vs A', B vs C"];
+  ratio [label="Ratio of medians over the 5 blocks,\nprimary and guard metrics"];
+  boot  [label="Bootstrap 95 % interval\n(10,000 resamples, seed 1)"];
+  ex    [label="Interval excludes 1?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  dir   [label="Primary better?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  guard [label="A guard metric\n> 5 % worse?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  help  [label="helps"];
+  hurt  [label="hurts"];
+  none  [label="no change"];
+  more  [label="More cells?", shape=diamond, style="filled", fillcolor="#fde3d6", color="#f47230", margin="0.04,0.02"];
+  out   [label="Table per comparison\n+ analysis.json", shape=parallelogram, style="filled", fillcolor="#dcebfb", color="#257de0"];
+  ver   [label="B better: helps in >= half\nthe cells, hurts in none", shape=oval, style="filled", fillcolor="#d9d9d9", color="#444444"];
+
+  start -> load -> cell -> ratio -> boot -> guard;
+  guard -> hurt [label=" yes"];
+  guard -> ex [label=" no"];
+  ex -> none [label=" no"];
+  ex -> dir [label=" yes"];
+  dir -> help [label=" yes"];
+  dir -> hurt [label=" no"];
+  help -> more; hurt -> more; none -> more;
+  more -> cell [label=" yes"];
+  more -> out [label=" no"];
+  out -> ver;
+}
