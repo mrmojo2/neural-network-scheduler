@@ -226,8 +226,8 @@ def fig_training(chosen="8", ylim=(0.15, 0.45)):
     for name, d in parse_train_log().items():
         arch = "21-" + "-".join(name.split(",")) + "-1"
         fig, ax = plt.subplots(figsize=SIZE_TRAINING)
-        ax.plot(d["ep"], d["tr"], color=BLUE, lw=2, label="training (unclamped)")
-        ax.plot(d["ep"], d["va"], color=ORANGE, lw=2, label="validation (clamped)")
+        ax.plot(d["ep"], d["tr"], color=BLUE, lw=2, label="training")
+        ax.plot(d["ep"], d["va"], color=ORANGE, lw=2, label="validation")
         best = int(np.argmin(d["va"]))
         ax.plot(d["ep"][best], d["va"][best], "o", ms=7, mfc="white", mec=ORANGE, mew=2)
         ax.annotate(f"best {d['va'][best]:.3f} (epoch {d['ep'][best]})",
