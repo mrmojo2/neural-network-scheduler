@@ -1,0 +1,21 @@
+@page { size: A4; margin: 18mm 18mm 20mm 18mm; }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10.5pt; line-height: 1.45; color: #191919; }
+h1.title { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 17pt; margin: 0 0 8pt; }
+h2 { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 13pt; margin: 16pt 0 6pt; border-bottom: 1px solid #ccc; padding-bottom: 2pt; page-break-after: avoid; }
+p { margin: 5pt 0; text-align: justify; }
+ul, ol { margin: 4pt 0 6pt; padding-left: 20pt; }
+li { margin: 1.5pt 0; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #f2f2f2; padding: 0 2pt; border-radius: 2pt; }
+table { border-collapse: collapse; margin: 6pt 0 8pt; font-size: 9.5pt; }
+tr { page-break-inside: avoid; }
+th, td { border: 1px solid #bbb; padding: 3pt 7pt; text-align: left; vertical-align: top; }
+th { background: #f2f2f2; }
+figure { margin: 0 0 6pt; text-align: center; }
+tr { page-break-inside: avoid; }
+figure img { width: 100%; }
+figcaption { font-size: 9pt; color: #555; font-style: italic; margin-top: 3pt; }
+h3 { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 11.5pt; margin: 12pt 0 4pt; page-break-after: avoid; }
+h4 { font-family: "DejaVu Sans", Helvetica, sans-serif; font-size: 10.5pt; margin: 10pt 0 3pt; page-break-after: avoid; }
+/* keep a table's header row with its first rows */
+thead { display: table-header-group; break-after: avoid; page-break-after: avoid; }
+h2, h3 { break-after: avoid; page-break-after: avoid; }

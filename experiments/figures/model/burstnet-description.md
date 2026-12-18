@@ -158,4 +158,4 @@ The Linux kernel does not use floating point, so `export_kernel_model.py` conver
 - log2(1 + x) and 2^ŷ are computed with 256-entry tables;
 - the result is written to `burstnet_model.h` and compiled into `burstnet.ko`.
 
-On 4.4 million wakeups of the dataset the integer network differs from the floating-point one by 0.002 log2 on average (largest difference 0.026), with the same accuracy per family. In the kernel it takes 0.55–0.87 µs per prediction.
+On a 5 % sample of the dataset (4.4 million wakeups) the integer network differs from the floating-point one by 0.002 log2 on average (largest difference 0.026), with the same accuracy per family. In the kernel it takes 0.55–0.87 µs per prediction.
