@@ -45,6 +45,93 @@ Each time one fires, a small kernel-side program writes an event into a BPF ring
 
 **Raw traces.** Each capture is one CSV file per event type (switch, waking, wakeup, exit) plus a `meta.txt` with the kernel version, clock offsets and event counts. The runner `collect.py` records one capture per cell (family × load), 90 s each. It shuffles the cells, checks the machine before each capture (fixed CPU frequency, turbo off, temperature below 40 °C), and repeats a capture if it is rejected. The collection was repeated in five blocks, giving **97 captures**.
 
+### The raw trace files
+
+Each capture directory holds four CSV files, one per kind of event, and a `meta.txt`. Every row is one event, written in the order the events reached the ring buffer. A few conventions hold in all four files:
+
+- `ts_ns` is the time of the event in nanoseconds on the kernel's monotonic clock (`CLOCK_MONOTONIC`), the same clock on every CPU, so events from different files and CPUs can be merged into one timeline.
+- `cpu` is the CPU the event fired on.
+- `pid` is the kernel's ID of one **thread**; `tgid` is the ID of the **process** it belongs to (for a single-threaded program the two are equal).
+- `comm` is the thread's name, at most 15 characters.
+- `prio` is the kernel priority: 120 is a normal task at nice 0, and 100–139 covers nice −20 to +19. `static_prio` is the same value without temporary boosts.
+- `policy` is the scheduling class: 0 normal, 3 batch, 5 idle (all handled by EEVDF), 1 and 2 real-time (not handled by the module).
+- `kthread` is 1 for kernel threads, which the module never changes.
+
+#### switch.csv: every context switch
+
+Written at `sched_switch`, each time a CPU stops running one task (`prev`) and starts another (`next`). This is the main file: the sequence of switches on each CPU is a complete timeline of who ran there and for how long.
+
+| Column | Meaning |
+|---|---|
+| `ts_ns`, `cpu` | when the switch happened, and on which CPU |
+| `prev_pid`, `prev_tgid`, `prev_comm`, `prev_prio`, `prev_policy` | the task leaving the CPU |
+| `prev_state` | the leaving task's state: 0 = still runnable; non-zero = it is going to sleep (bit 0x1 interruptible sleep, 0x2 uninterruptible, usually disk I/O, 0x80 the thread is exiting) |
+| `preempt` | 1 = the task was forced off the CPU (preempted); 0 = it gave up the CPU itself |
+| `prev_sum_exec_ns` | the kernel's running total of CPU time used by the leaving task, for cross-checking |
+| `next_pid`, `next_tgid`, `next_comm`, `next_prio`, `next_policy` | the task entering the CPU |
+| `nr_running` | number of runnable tasks on this CPU's run queue at the switch |
+
+A task really **blocks** (ends its burst) only when `preempt = 0` and `prev_state ≠ 0`. A preempted task can already have a sleep state set and still be runnable. Thread ID 0 is the idle task (`swapper/N`); its rows mark when a CPU was idle and are kept so that every CPU's timeline has no gaps.
+
+#### waking.csv: who woke whom
+
+Written at `sched_waking`, at the moment a sleeping task is woken, in the context of the task or interrupt doing the waking. This is the point at which the kernel module makes its prediction, so it is the anchor of each training row.
+
+| Column | Meaning |
+|---|---|
+| `ts_ns`, `cpu` | when the wake-up was issued, and on which CPU |
+| `pid`, `tgid`, `comm` | the task being woken |
+| `waker_pid`, `waker_tgid`, `waker_comm` | the task running when the wake-up was issued; for a wake-up from a timer or device interrupt, this is whichever task the interrupt happened to interrupt |
+| `task_cpu` | the CPU the woken task last ran on (no new CPU has been chosen yet) |
+| `nr_running` | runnable tasks on that CPU at this moment |
+| `static_prio`, `policy`, `kthread` | the woken task's priority, policy and kernel-thread flag |
+
+#### wakeup.csv: when a task became runnable, and where
+
+Written at `sched_wakeup`, or `sched_wakeup_new` for a task that has just been created, once the woken task has been placed on a run queue. It follows the matching `waking` row by a few microseconds.
+
+| Column | Meaning |
+|---|---|
+| `ts_ns`, `cpu` | when the task was placed on a run queue |
+| `pid`, `tgid`, `comm`, `prio`, `policy` | the task |
+| `target_cpu` | the CPU whose run queue it was placed on (can differ from `task_cpu` in `waking.csv`: the task was moved) |
+| `is_new` | 1 = the first wake-up of a newly created task (`sched_wakeup_new`); 0 = an ordinary wake-up |
+| `nr_running` | runnable tasks on the target CPU, after this task was added |
+| `static_prio`, `kthread` | priority without boosts, kernel-thread flag |
+
+New tasks have no `waking` row, so for them `wakeup_new` is the prediction point.
+
+#### exit.csv: thread exits
+
+Written at `sched_process_exit`, when a thread ends.
+
+| Column | Meaning |
+|---|---|
+| `ts_ns`, `cpu` | when the thread exited |
+| `pid`, `tgid`, `comm` | the thread |
+| `sum_exec_ns` | its total CPU time over its whole life, in nanoseconds |
+
+Exits mark where a thread ID stops being valid (the kernel can reuse it later for an unrelated thread), and the total CPU time is a cross-check on the run lengths rebuilt from `switch.csv`.
+
+#### meta.txt: the capture's metadata
+
+One `key=value` per line: the capture's label, kernel version, number of CPUs, procwatch's own process ID (so its events can be removed), the monotonic and wall-clock times at the start (to convert `ts_ns` to a date), the duration, the ring-buffer size, whether `nr_running` could be read, and for each event type the number of events written and dropped. A capture with any dropped event was rejected.
+
+For example, capture `b1-periodic-100` (periodic workload at 100 % load) recorded 232,649 switches, 129,051 wakings, 129,103 wakeups and 55 exits, with none dropped. Its duration is 112 s rather than 90 s because procwatch is started before the background and foreground and stopped after them.
+
+#### Example: one burst of one thread
+
+These rows from `b1-periodic-100` follow one thread of the periodic workload (thread 70389 of process 70387) through one wake-up, run and sleep:
+
+| File | `ts_ns` (last 7 digits) | CPU | What the row says |
+|-------|---------|---|------------------------------------|
+| waking | …0163968 | 4 | the thread is woken; it last ran on CPU 4, which had 1 runnable task; the waker is the task an interrupt interrupted |
+| wakeup | …0176512 | 0 | 12.5 µs later it is placed on CPU 0's run queue (moved from CPU 4); `is_new` = 0 |
+| switch | …0180558 | 0 | 4.0 µs later CPU 0 switches from its idle task to the thread (`next_pid` 70389) |
+| switch | …0560937 | 0 | the thread switches out with `preempt` 0 and `prev_state` 8193 (0x2001: interruptible sleep): it blocked |
+
+The run lasted 560,937 − 180,558 = 380,379 ns, and since the thread blocked at its end, this is a complete **burst of 0.38 ms**. `features.py` makes one training row from this: the inputs are computed at the `waking` row, and the target is log2(380,379) ≈ 18.5. If the thread had been preempted instead (`preempt` = 1), the burst would have continued into its next run.
+
 ## 2. Learning (`ml/neural_net/`, offline)
 
 **features.py.** Turns each capture's raw events into one training row per wakeup:
