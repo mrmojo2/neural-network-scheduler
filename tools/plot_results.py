@@ -50,6 +50,7 @@ SIZE_EFFECTS = (6.5, 4.4)
 SIZE_TRAINING = (4.2, 3.0)
 SIZE_PRED = (4.2, 3.8)
 TITLES = True             # --no-titles turns them off
+TITLE_LOC = "center"      # title alignment: "center" | "left" | "right"
 
 BLUE, ORANGE, AQUA, GREY = "#257de0", "#f47230", "#00b894", "#8c8c8c"
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
@@ -112,7 +113,7 @@ def save(fig, path):
 
 def title(ax, text):
     if TITLES:
-        ax.set_title(text, loc="left", fontsize=9)
+        ax.set_title(text, loc=TITLE_LOC, fontsize=9)
 
 
 # ============================================================================
