@@ -152,9 +152,8 @@ def fig_metric(data, bench, key, label, lower, treats):
     ax.set_xlim(-0.7, (len(LEVELS) - 1) * (n + 1) + n - 0.3)
     ax.grid(axis="x", visible=False)
     ax.set_ylim(0, ax.get_ylim()[1] * 1.08)  # from 0: a zoomed axis would inflate 1 % gaps
-    arrow = "" if lower is None else ("  (lower is better)" if lower else "  (higher is better)")
     ax.set_ylabel(label, fontsize=8.5)
-    title(ax, f"{bench}: {label}{arrow}")
+    title(ax, f"{bench}: {label}")
     save(fig, FIG / "exp01" / bench / key.replace("p999", "p99.9").replace(".", "_"))
 
 
