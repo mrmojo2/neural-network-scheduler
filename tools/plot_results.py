@@ -236,8 +236,7 @@ def fig_training(chosen="8", ylim=(0.15, 0.45)):
         ax.set_ylabel("L1 loss (log2 of burst in ns)")
         ax.set_ylim(*ylim)  # epochs 1-2 (loss up to 9.5) are above the axis
         ax.legend(fontsize=7.5, loc="upper right")
-        tag = " (chosen)" if name == chosen else ""
-        title(ax, f"Training curve, {arch}{tag}, {d['macs']} multiply-adds")
+        title(ax, "Training curve")  # the network size is in the file name
         save(fig, FIG / "model" / f"training-{arch}")
 
 
